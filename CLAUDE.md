@@ -1,4 +1,6 @@
-# 项目记忆
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 > 本文件与 `AGENTS.md` 保持同步，是 Claude Code 自动加载的核心项目记忆。
 
@@ -19,18 +21,23 @@
 
 ### 构建、测试与开发命令
 
+> 本机 `.venv` 为 Python 3.10（项目名义上 3.13，venv 中无 `python.exe`，只有 `python3.exe`），无系统级 uvicorn/pytest，一律用 venv 内可执行文件。
+
 | 任务 | 命令 |
 |------|------|
 | 一键启动 (前后端+数据库) | `start.bat` |
-| 后端开发服务器 | `uvicorn src.main:app --port 8080 --reload` |
-| 前端开发服务器 | `cd app && npm run dev`（本机执行策略禁 npm.ps1 时用 `npm.cmd run dev`） |
-| 前端构建 | `cd app && npm run build` |
-| 前端代码检查 | `cd app && npm run lint` |
-| 运行后端测试 | `pytest` |
-| 运行单个测试 | `pytest test/test_jwt.py::test_encode_jwt` |
-| 生成数据库迁移 | `alembic revision --autogenerate -m "msg"` |
-| 应用数据库迁移 | `alembic upgrade head`（`env.py` 复用 `settings.DATABASE_URL`） |
+| 后端开发服务器 | `.venv/Scripts/python3.exe -m uvicorn src.main:app --port 8080 --reload` |
+| 前端开发服务器 | `cd app && npm.cmd run dev`（本机执行策略禁 npm.ps1，必须用 npm.cmd） |
+| 前端构建 | `cd app && npm.cmd run build` |
+| 前端代码检查 | `cd app && npm.cmd run lint` |
+| 运行后端测试 | `.venv/Scripts/pytest.exe` |
+| 运行单个测试 | `.venv/Scripts/pytest.exe test/test_jwt.py::test_encode_jwt` |
+| 生成数据库迁移 | `.venv/Scripts/python3.exe -m alembic revision --autogenerate -m "msg"` |
+| 应用数据库迁移 | `.venv/Scripts/python3.exe -m alembic upgrade head`（`env.py` 复用 `settings.DATABASE_URL`） |
 | 启动可选基础设施 | `docker compose -f docker/docker-compose.yaml up -d` |
+
+- 测试基线：`test/test_jwt.py::test_my_token` 因硬编码 token 已过期而失败，属已知问题，不算回归
+- `requirements.txt` 是 **UTF-16 编码**（BOM `ff fe` 开头），编辑器/脚本处理前先转码，勿直接 `pip install -r`
 
 ### 代码风格与命名约定
 
@@ -47,6 +54,12 @@
 
 - 后端：pytest + pytest-asyncio，测试在 `test/`；异步测试需 `@pytest.mark.asyncio` 装饰器（无全局 pytest 配置文件）
 - 前端：暂未配置测试运行器 (Vitest/Jest 尚未引入)
+
+### 关键文档
+
+- `docs/PROJECT_SPEC.md`：项目说明书（架构、开发状态、目录结构）
+- `docs/ui/v1~v9*.html`：各模块 UI 原型（前端页面对照这些原型实现）
+- `docs/openapi.json`：OpenAPI 导出，前端 API 层对接时参考
 
 ### 提交与 PR 规范
 
