@@ -55,6 +55,36 @@
 - `docs/ui/v1~v9*.html`：各模块 UI 原型（前端页面对照这些原型实现）
 - `docs/openapi.json`：OpenAPI 导出，前端 API 层对接时参考
 
+## 项目级工作流程
+
+### 远程仓库
+
+| remote | 地址 | 说明 |
+|--------|------|------|
+| `origin` | https://gitee.com/leifengyang/chenguang-agent-platform | Gitee（默认 origin，本流程不推） |
+| `github` | https://github.com/recl03k/agent-master-1217 | GitHub（`rongchuang-review-commit-push` 的推送目标） |
+
+### 自定义命令：`rongchuang-review-commit-push`
+
+用户发出该命令时，对**本次会话产生的全部产物**依次执行以下三步；
+产物范围不明确时，先向用户确认清单再动手。
+
+1. **并行双审查**（两个子智能体同时启动）：
+   - `AI-Review-Agent`（"你帮我审查一遍"）：以未参与编写的独立视角，
+     对照需求文档（PRD / 验收标准）核查产物的正确性、完整性、
+     与代码和种子数据的一致性，输出问题清单。
+   - `My-Review-Agent`（"我自己审查一遍"）：为每份产物生成
+     摘要 + 按验收标准逐条的核对项清单，交用户本人逐项自查。
+   - 两边结论与用户自查结果合并：有问题先修复，修复后由 `AI-Review-Agent`
+     对改动部分复验，
+     **用户明确确认"审查通过"后**才能进入第 2 步（硬门槛，不得跳步）。
+2. **本地提交**：`git add` 全部已确认的产物（范围由用户在审查时定）；
+   commit 消息**由用户指定**，以其指定内容为准（优先于"单行中文摘要"惯例）；
+   用户未给时先询问，不得自行编造。
+3. **推送远程**：`git push github <当前分支>`；除非用户另行要求，不动 `origin` (Gitee)；
+   推送失败先诊断（凭据/网络/分支保护），不得改用 force push；
+   当前分支非 `master` 时，推送前先与用户确认目标分支。
+
 ## 提交与 PR 规范
 
 提交为单行中文摘要（如 "知识库文件上传完成"、"rbac 模块基础功能完成"）。分支命名 `Feat_xxx`；PR 流程：Fork → 功能分支 → 提交 → 创建 PR。
