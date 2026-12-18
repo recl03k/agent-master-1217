@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>用户管理 · 辰光 Agent</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="users">
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="crumbs"><span>首页</span><span class="sep">›</span><span class="cur">系统管理</span></div>
+      <div class="top-search"><span id="ts-ic"></span><input type="text" placeholder="搜索 Agent、模型、知识库…" aria-label="全局搜索"></div>
+      <div class="topbar-right"><span class="env-tag">生产环境</span><a class="icon-btn" href="system-audit.html" title="告警"><span id="bell-ic"></span><span class="ping"></span></a></div>
+    </header>
+
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <div class="page-title">系统管理</div>
+          <div class="page-desc">用户、角色与 RBAC 权限码字典 ｜ 接口级鉴权已启用（41 个权限码）</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="tabs" data-tabs>
+          <a class="tab on" data-tab="users" href="system-users.html" aria-current="page">用户</a>
+          <a class="tab" data-tab="roles" href="system-roles.html">角色</a>
+          <a class="tab" data-tab="perm" href="system-permissions.html">权限码</a>
+          <a class="tab" data-tab="audit" href="system-audit.html">审计日志</a>
+          <a class="tab" data-tab="settings" href="system-settings.html">系统配置</a>
+        </div>
+
+        <!-- 用户 -->
+        <div class="tab-panel on" data-panel="users">
+          <div class="filter-bar">
+            <div class="search-box"><span data-ic="search"></span><input type="text" placeholder="搜索用户名 / 邮箱…" id="uq"></div>
+            <div class="select" style="width:130px"><option>全部角色</option><option>超级管理员</option><option>平台运营</option><option>研发</option><option>只读审计</option></div>
+            <button class="btn btn-primary btn-sm" style="margin-left:auto" onclick="openModal('m-user')"><span data-ic="plus"></span>新建用户</button>
+          </div>
+          <div class="table-wrap">
+            <table class="tbl">
+              <thead><tr><th>用户</th><th>角色</th><th>状态</th><th>上次登录</th><th>创建时间</th><th class="actions">操作</th></tr></thead>
+              <tbody id="u-body">
+                <tr>
+                  <td><div class="name-cell"><span class="avatar">管</span><span><span class="t">admin · 系统管理员</span><div class="sub">admin@chenguang.local</div></span></div></td>
+                  <td><span class="badge b-info">超级管理员</span></td>
+                  <td><span class="badge b-ok"><span class="dot"></span>正常</span></td>
+                  <td style="color:var(--ink-muted)">12-18 09:40</td><td style="color:var(--ink-muted)">2026-05-12</td>
+                  <td class="actions"><button class="btn-link" onclick="openModal('m-role')">角色</button><button class="btn-link danger" onclick="toast('超级管理员不可停用')">停用</button></td>
+                </tr>
+                <tr>
+                  <td><div class="name-cell"><span class="avatar" style="background:linear-gradient(135deg,var(--sky),var(--primary))">王</span><span><span class="t">wang_ops · 王琳</span><div class="sub">wang.lin@chenguang.local</div></span></div></td>
+                  <td><span class="badge b-plain">平台运营</span></td>
+                  <td><span class="badge b-ok"><span class="dot"></span>正常</span></td>
+                  <td style="color:var(--ink-muted)">12-18 09:32</td><td style="color:var(--ink-muted)">2026-06-03</td>
+                  <td class="actions"><button class="btn-link" onclick="openModal('m-role')">角色</button><button class="btn-link danger" onclick="toast('账号已停用')">停用</button></td>
+                </tr>
+                <tr>
+                  <td><div class="name-cell"><span class="avatar" style="background:linear-gradient(135deg,var(--teal),#56B3A3)">李</span><span><span class="t">li_dev · 李强</span><div class="sub">li.qiang@chenguang.local</div></span></div></td>
+                  <td><span class="badge b-plain">研发</span></td>
+                  <td><span class="badge b-ok"><span class="dot"></span>正常</span></td>
+                  <td style="color:var(--ink-muted)">12-17 18:21</td><td style="color:var(--ink-muted)">2026-06-20</td>
+                  <td class="actions"><button class="btn-link" onclick="openModal('m-role')">角色</button><button class="btn-link danger" onclick="toast('账号已停用')">停用</button></td>
+                </tr>
+                <tr>
+                  <td><div class="name-cell"><span class="avatar" style="background:linear-gradient(135deg,var(--amber),#D9A441)">审</span><span><span class="t">auditor · 合规审计</span><div class="sub">audit@chenguang.local</div></span></div></td>
+                  <td><span class="badge b-plain">只读审计</span></td>
+                  <td><span class="badge b-warn"><span class="dot"></span>已停用</span></td>
+                  <td style="color:var(--ink-muted)">12-02 14:11</td><td style="color:var(--ink-muted)">2026-08-14</td>
+                  <td class="actions"><button class="btn-link" onclick="openModal('m-role')">角色</button><button class="btn-link" onclick="toast('账号已启用')">启用</button></td>
+                </tr>
+                <tr>
+                  <td><div class="name-cell"><span class="avatar" style="background:linear-gradient(135deg,#7C7FB8,#A6A8D8)">op</span><span><span class="t">operator · 演示账号</span><div class="sub">RBAC 验收演示 · 挂 operator 角色</div></span></div></td>
+                  <td><span class="badge b-plain">平台运营（operator）</span></td>
+                  <td><span class="badge b-ok"><span class="dot"></span>正常</span></td>
+                  <td style="color:var(--ink-muted)">12-17 10:05</td><td style="color:var(--ink-faint)">2026-12-17（种子数据）</td>
+                  <td class="actions"><button class="btn-link" onclick="toast('演示账号固定持有 operator 角色')">角色</button><span class="chip" style="font-size:11px">RBAC 403 演示</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="tbl-foot">共 28 名用户 ｜ 每页 10 名<div class="pager"><button>‹</button><button class="on">1</button><button>2</button><button>3</button><button>›</button></div></div>
+        </div>
+
+        <!-- 角色 -->
+        <div class="tab-panel" data-panel="roles">
+          <div class="filter-bar">
+            <div class="search-box"><span data-ic="search"></span><input type="text" placeholder="搜索角色…"></div>
+            <button class="btn btn-primary btn-sm" style="margin-left:auto" onclick="openModal('m-newrole')"><span data-ic="plus"></span>新建角色</button>
+          </div>
+          <div class="card-body pad-0">
+            <div class="grid cols-3">
+              <div class="card role-card" style="margin:0">
+                <div class="r-top">
+                  <span class="avatar" style="background:linear-gradient(135deg,var(--primary),var(--sky))">管</span>
+                  <div><div class="r-name">超级管理员</div><div class="r-desc">is_superuser=true，接口级鉴权直接放行，不受权限码限制</div></div>
+                </div>
+                <div class="perm-chips"><span class="chip"><code>*:*</code> 全部</span></div>
+                <div class="r-stats"><span><b>1</b>持有用户</span><span><b>41</b>权限码</span><span><b>—</b>通配绕过</span></div>
+              </div>
+              <div class="card role-card" style="margin:0">
+                <div class="r-top">
+                  <span class="avatar" style="background:linear-gradient(135deg,var(--sky),var(--violet))">运</span>
+                  <div><div class="r-name">平台运营（operator）</div><div class="r-desc">9 个模块只读 :list 权限码，无写权限（RBAC 验收 403 演示角色）</div></div>
+                </div>
+                <div class="perm-chips"><span class="chip"><code>user:list</code></span><span class="chip"><code>role:list</code></span><span class="chip"><code>permission:list</code></span><span class="chip"><code>provider:list</code></span><span class="chip"><code>model:list</code></span><span class="chip"><code>prompt:list</code></span><span class="chip"><code>knowledge:list</code></span><span class="chip"><code>tool:list</code></span><span class="chip"><code>agent:list</code></span></div>
+                <div class="r-stats"><span><b>3</b>持有用户</span><span><b>9</b>权限码</span><span><b>0</b>写权限</span></div>
+              </div>
+              <div class="card role-card" style="margin:0">
+                <div class="r-top">
+                  <span class="avatar" style="background:linear-gradient(135deg,var(--teal),#56B3A3)">研</span>
+                  <div><div class="r-name">研发</div><div class="r-desc">构建类模块管理 + 对话日志只读，无用户管理权</div></div>
+                </div>
+                <div class="perm-chips"><span class="chip"><code>agent:*</code></span><span class="chip"><code>model:*</code></span><span class="chip"><code>prompt:*</code></span><span class="chip"><code>knowledge:*</code></span><span class="chip"><code>tool:*</code></span><span class="chip"><code>conversation:list</code></span></div>
+                <div class="r-stats"><span><b>4</b>持有用户</span><span><b>26</b>权限码</span><span><b>5</b>模块通配</span></div>
+              </div>
+              <div class="card role-card" style="margin:0">
+                <div class="r-top">
+                  <span class="avatar" style="background:linear-gradient(135deg,var(--amber),#D9A441)">审</span>
+                  <div><div class="r-name">只读审计</div><div class="r-desc">全部模块只读 + 审计日志查看，无写权限</div></div>
+                </div>
+                <div class="perm-chips"><span class="chip"><code>agent:list</code></span><span class="chip"><code>model:list</code></span><span class="chip"><code>prompt:list</code></span><span class="chip"><code>knowledge:list</code></span><span class="chip"><code>audit:list</code></span></div>
+                <div class="r-stats"><span><b>2</b>持有用户</span><span><b>14</b>权限码</span><span><b>0</b>写权限</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 权限码 -->
+        <div class="tab-panel" data-panel="perm">
+          <div class="filter-bar">
+            <div class="search-box"><span data-ic="search"></span><input type="text" placeholder="搜索权限码 / 模块…" id="pq"></div>
+            <div class="hint" style="font-size:12px;color:var(--ink-faint);margin-left:auto">权限码字典以 PRD V2 §4 为唯一权威来源，共 41 码 ｜ 需 permission:list 权限</div>
+          </div>
+          <div class="table-wrap">
+            <table class="tbl">
+              <thead><tr><th style="width:26%">权限码</th><th>所属模块</th><th>说明</th><th class="num">持有角色</th><th class="num">持有用户</th></tr></thead>
+              <tbody id="p-body">
+                <tr><td><code style="font-family:var(--mono);font-size:12px;color:var(--primary-deep);background:var(--primary-soft);padding:2px 7px;border-radius:4px">user:list</code></td><td>user</td><td>用户列表 / 详情 / 本人信息只读</td><td class="num">3</td><td class="num">8</td></tr>
+                <tr><td><code style="font-family:var(--mono);font-size:12px;color:var(--primary-deep);background:var(--primary-soft);padding:2px 7px;border-radius:4px">user:create</code></td><td>user</td><td>创建用户</td><td class="num">2</td><td class="num">4</td></tr>
+                <tr><td><code style="font-family:var(--mono);font-size:12px;color:var(--primary-deep);background:var(--primary-soft);padding:2px 7px;border-radius:4px">user:update</code></td><td>user</td><td>修改用户 / 分配角色（写操作永不豁免）</td><td class="num">2</td><td class="num">4</td></tr>
+                <tr><td><code style="font-family:var(--mono);font-size:12px;color:var(--primary-deep);background:var(--primary-soft);padding:2px 7px;border-radius:4px">user:delete</code></td><td>user</td><td>删除用户</td><td class="num">1</td><td class="num">1</td></tr>
+                <tr><td><code style="font-family:var(--mono);font-size:12px;color:var(--primary-deep);background:var(--primary-soft);padding:2px 7px;border-radius:4px">role:assign</code></td><td>role</td><td>为角色分配权限码</td><td class="num">2</td><td class="num">4</td></tr>
+                <tr><td><code style="font-family:var(--mono);font-size:12px;color:var(--primary-deep);background:var(--primary-soft);padding:2px 7px;border-radius:4px">agent:*</code> <span class="badge b-info">通配</span></td><td>agent</td><td>匹配该模块全部权限码（含未来新增码）</td><td class="num">3</td><td class="num">10</td></tr>
+                <tr><td><code style="font-family:var(--mono);font-size:12px;color:var(--primary-deep);background:var(--primary-soft);padding:2px 7px;border-radius:4px">knowledge:update</code></td><td>knowledge</td><td>知识库 / 文档 / 分段写操作（创建亦用此码）</td><td class="num">3</td><td class="num">10</td></tr>
+                <tr><td><code style="font-family:var(--mono);font-size:12px;color:var(--primary-deep);background:var(--primary-soft);padding:2px 7px;border-radius:4px">tool:update</code></td><td>tool</td><td>工具注册 / 启用 / 禁用（创建亦用此码）</td><td class="num">3</td><td class="num">10</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="tbl-foot">显示 8 / 41 条 ｜ 完整字典见 <a href="#" style="color:var(--primary);font-weight:600">PRD V2 §4 权限码字典</a><div class="pager"><button>‹</button><button class="on">1</button><button>2</button><button>3</button><button>›</button></div></div>
+        </div>
+
+        <!-- 审计 -->
+        <div class="tab-panel" data-panel="audit">
+          <div class="filter-bar">
+            <div class="search-box"><span data-ic="search"></span><input type="text" placeholder="搜索操作人 / 权限码…"></div>
+            <div class="select" style="width:150px"><option>全部动作</option><option>登录</option><option>权限校验失败</option><option>写操作</option><option>停用/启用</option></div>
+            <div class="select" style="width:140px"><option>最近 7 天</option><option>最近 24 小时</option><option>最近 30 天</option></div>
+          </div>
+          <div class="table-wrap">
+            <table class="tbl">
+              <thead><tr><th>时间</th><th>操作人</th><th>动作</th><th>对象</th><th>权限码</th><th>结果</th><th>IP</th></tr></thead>
+              <tbody>
+                <tr><td style="font-variant-numeric:tabular-nums">12-18 09:41</td><td>operator</td><td><span class="audit-act">POST</span> /users/</td><td>用户管理</td><td><code style="font-family:var(--mono);font-size:11px">user:create</code></td><td><span class="badge b-warn"><span class="dot"></span>403 拒绝</span></td><td style="color:var(--ink-muted);font-size:12px">10.20.1.33</td></tr>
+                <tr><td style="font-variant-numeric:tabular-nums">12-18 09:38</td><td>wang_ops</td><td><span class="audit-act">PUT</span> /agents/cs_001</td><td>客服问答 Agent</td><td><code style="font-family:var(--mono);font-size:11px">agent:update</code></td><td><span class="badge b-ok">成功</span></td><td style="color:var(--ink-muted);font-size:12px">10.20.1.31</td></tr>
+                <tr><td style="font-variant-numeric:tabular-nums">12-18 09:20</td><td>admin</td><td>登录</td><td>—</td><td>—</td><td><span class="badge b-ok">成功</span></td><td style="color:var(--ink-muted);font-size:12px">10.20.1.2</td></tr>
+                <tr><td style="font-variant-numeric:tabular-nums">12-18 08:55</td><td>li_dev</td><td><span class="audit-act">DELETE</span> /tools/code_exec</td><td>代码解释执行</td><td><code style="font-family:var(--mono);font-size:11px">tool:update</code></td><td><span class="badge b-ok">成功</span></td><td style="color:var(--ink-muted);font-size:12px">10.20.1.40</td></tr>
+                <tr><td style="font-variant-numeric:tabular-nums">12-18 08:12</td><td>auditor</td><td>登录</td><td>—</td><td>—</td><td><span class="badge b-warn"><span class="dot"></span>401 账号已停用</span></td><td style="color:var(--ink-muted);font-size:12px">10.20.1.52</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="tbl-foot">共 4,820 条（7 天）<div class="pager"><button>‹</button><button class="on">1</button><button>2</button><button>3</button><button>…</button><button>241</button><button>›</button></div></div>
+        </div>
+
+        <!-- 配置 -->
+        <div class="tab-panel" data-panel="settings">
+          <div class="card-body">
+            <div style="max-width:640px">
+              <div class="form-grid" style="gap:16px">
+                <div class="field"><label>JWT 有效期（分钟）</label><input class="input" type="number" value="30" min="5" max="1440"><div class="hint">超过有效期需重新登录（默认 30）</div></div>
+                <div class="field"><label>图形验证码</label><div style="display:flex;align-items:center;gap:10px"><label class="switch" aria-label="启用验证码"><input type="checkbox" checked><span class="track"></span></label><span style="font-size:13px;font-weight:600">登录时显示</span></div></div>
+                <div class="field"><label>登录失败锁定</label><div style="display:flex;align-items:center;gap:10px"><input class="input" type="number" value="5" style="width:70px"><span style="font-size:12.5px;color:var(--ink-muted)">次失败后锁定 15 分钟</span></div></div>
+                <div class="field"><label>审计日志保留</label><select class="select"><option>180 天</option><option>90 天</option><option>365 天</option></select></div>
+                <div class="field col-2"><label>默认模型降级策略</label><select class="select"><option>主模型超时 15s 切换备用模型</option><option>仅重试 2 次，不降级</option></select></div>
+              </div>
+              <div style="display:flex;gap:10px;margin-top:22px">
+                <button class="btn btn-primary" onclick="toast('系统配置已保存并生效')"><span data-ic="check"></span>保存配置</button>
+                <a class="btn btn-ghost" href="system-audit.html">查看配置变更审计</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- 新建用户 -->
+<div class="modal-mask" id="m-user" style="align-items:center">
+  <div class="modal">
+    <div class="modal-head"><h3>新建用户</h3><button class="icon-btn x" data-close-modal="m-user"><span data-ic="x"></span></button></div>
+    <div class="modal-body">
+      <div class="form-grid" style="gap:14px">
+        <div class="field"><label>用户名<span class="req">*</span></label><input class="input" placeholder="小写字母 / 数字 / 下划线"><div class="err">需唯一，创建后不可修改</div></div>
+        <div class="field"><label>邮箱<span class="req">*</span></label><input class="input" placeholder="name@chenguang.local"></div>
+        <div class="field"><label>初始密码</label><input class="input" type="password" value="••••••"><div class="hint">留空则发送重置邮件</div></div>
+        <div class="field"><label>角色<span class="req">*</span></label><select class="select"><option>平台运营（operator）</option><option>研发</option><option>只读审计</option><option>超级管理员</option></select></div>
+        <div class="field col-2" style="flex-direction:row;align-items:center;gap:10px">
+          <label class="switch" aria-label="超级管理员"><input type="checkbox"><span class="track"></span></label>
+          <span style="font-size:13px;font-weight:600">超级管理员（绕过全部权限码校验，慎用）</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" data-close-modal="m-user">取消</button><button class="btn btn-primary" onclick="closeModal('m-user'); toast('用户已创建，初始密码已发送')">创建用户</button></div>
+  </div>
+</div>
+
+<!-- 角色分配 -->
+<div class="modal-mask" id="m-role" style="align-items:center">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-head"><h3>分配角色</h3><button class="icon-btn x" data-close-modal="m-role"><span data-ic="x"></span></button></div>
+    <div class="modal-body">
+      <p style="font-size:12.5px;color:var(--ink-muted);margin-bottom:12px">写操作 <code style="font-family:var(--mono);background:var(--primary-soft);color:var(--primary-deep);padding:1px 5px;border-radius:3px">PUT /users/{id}/roles</code>，需 <code style="font-family:var(--mono);background:var(--primary-soft);color:var(--primary-deep);padding:1px 5px;border-radius:3px">user:update</code> 权限；对本人操作永不豁免。</p>
+      <div class="perm-chips" style="gap:8px">
+        <label class="chip" style="cursor:pointer;padding:7px 12px"><input type="checkbox" checked style="accent-color:var(--primary)"> 平台运营（operator）</label>
+        <label class="chip" style="cursor:pointer;padding:7px 12px"><input type="checkbox" style="accent-color:var(--primary)"> 研发</label>
+        <label class="chip" style="cursor:pointer;padding:7px 12px"><input type="checkbox" style="accent-color:var(--primary)"> 只读审计</label>
+        <label class="chip" style="cursor:pointer;padding:7px 12px"><input type="checkbox" style="accent-color:var(--primary)"> 超级管理员</label>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" data-close-modal="m-role">取消</button><button class="btn btn-primary" onclick="closeModal('m-role'); toast('角色已保存，即时生效')">保存角色</button></div>
+  </div>
+</div>
+
+<!-- 新建角色 -->
+<div class="modal-mask" id="m-newrole" style="align-items:center">
+  <div class="modal">
+    <div class="modal-head"><h3>新建角色</h3><button class="icon-btn x" data-close-modal="m-newrole"><span data-ic="x"></span></button></div>
+    <div class="modal-body">
+      <div class="field" style="margin-bottom:14px"><label>角色名称<span class="req">*</span></label><input class="input" placeholder="例如：数据运营"></div>
+      <div class="field">
+        <label>权限码<span class="req">*</span></label>
+        <div class="perm-chips" style="margin-top:4px">
+          <label class="chip" style="cursor:pointer;padding:6px 11px"><input type="checkbox" checked style="accent-color:var(--primary)"> <code>agent:list</code></label>
+          <label class="chip" style="cursor:pointer;padding:6px 11px"><input type="checkbox" checked style="accent-color:var(--primary)"> <code>model:list</code></label>
+          <label class="chip" style="cursor:pointer;padding:6px 11px"><input type="checkbox" style="accent-color:var(--primary)"> <code>knowledge:list</code></label>
+          <label class="chip" style="cursor:pointer;padding:6px 11px"><input type="checkbox" style="accent-color:var(--primary)"> <code>conversation:list</code></label>
+          <label class="chip" style="cursor:pointer;padding:6px 11px"><input type="checkbox" style="accent-color:var(--primary)"> <code>analytics:list</code></label>
+        </div>
+        <div class="hint" style="margin-top:8px">可勾选单个权限码或模块通配（如 <code style="font-family:var(--mono)">agent:*</code>）；共 41 码，支持搜索</div>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" data-close-modal="m-newrole">取消</button><button class="btn btn-primary" onclick="closeModal('m-newrole'); toast('角色已创建，需 role:assign 权限分配权限码')">创建角色</button></div>
+  </div>
+</div>
+
+<div id="toast-root"></div>
+<script src="js/main.js"></script>
+<script>
+  document.getElementById('ts-ic').outerHTML = ic('search');
+  document.getElementById('bell-ic').outerHTML = ic('bell');
+  document.querySelectorAll('[data-ic]').forEach(el => el.innerHTML = ic(el.dataset.ic));
+  document.getElementById('uq').addEventListener('input', function () {
+    document.querySelectorAll('#u-body tr').forEach(tr => {
+      tr.style.display = tr.textContent.toLowerCase().includes(this.value.toLowerCase()) ? '' : 'none';
+    });
+  });
+  document.getElementById('pq').addEventListener('input', function () {
+    document.querySelectorAll('#p-body tr').forEach(tr => {
+      tr.style.display = tr.textContent.toLowerCase().includes(this.value.toLowerCase()) ? '' : 'none';
+    });
+  });
+</script>
+</body>
+</html>

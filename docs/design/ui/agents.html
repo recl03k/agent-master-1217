@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent 管理 · 辰光 Agent</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="agents">
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="crumbs"><span>首页</span><span class="sep">›</span><span class="cur">Agent 管理</span></div>
+      <div class="top-search"><span id="ts-ic"></span><input type="text" placeholder="搜索 Agent、模型、知识库…" aria-label="全局搜索"></div>
+      <div class="topbar-right">
+        <span class="env-tag">生产环境</span>
+        <a class="icon-btn" href="system-audit.html" title="告警：2 条待处理"><span id="bell-ic"></span><span class="ping"></span></a>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <div class="page-title">Agent 管理</div>
+          <div class="page-desc">共 46 个 Agent ｜ 24 运行中 · 11 草稿 · 11 已停用</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-ghost" onclick="toast('列表已刷新')"><span data-ic="refresh"></span>刷新</button>
+          <button class="btn btn-primary" onclick="openModal('m-create')"><span data-ic="plus"></span>新建 Agent</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="tabs" data-tabs>
+          <button class="tab on" data-tab="all">全部 <span class="chip" style="margin-left:6px">46</span></button>
+          <button class="tab" data-tab="run">运行中 <span class="chip" style="margin-left:6px">24</span></button>
+          <button class="tab" data-tab="draft">草稿 <span class="chip" style="margin-left:6px">11</span></button>
+          <button class="tab" data-tab="off">已停用 <span class="chip" style="margin-left:6px">11</span></button>
+        </div>
+
+        <div class="filter-bar">
+          <div class="search-box"><span id="sb-ic"></span><input type="text" placeholder="按名称 / 版本号搜索" id="q"></div>
+          <div class="select" style="width:150px"><option>全部模型</option><option>qwen-max</option><option>DeepSeek V3</option></div>
+          <div class="select" style="width:150px"><option>全部知识库</option><option>运维 SOP</option><option>客服话术库</option></div>
+          <button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="toast('筛选条件已重置')">清除筛选</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="tbl" id="agent-tbl">
+            <thead>
+              <tr>
+                <th style="width:26%">Agent 名称</th>
+                <th>模型</th>
+                <th>Prompt 版本</th>
+                <th>状态</th>
+                <th class="num">24h 调用</th>
+                <th>成功率</th>
+                <th>更新时间</th>
+                <th class="actions">操作</th>
+              </tr>
+            </thead>
+            <tbody id="agent-rows"></tbody>
+          </table>
+        </div>
+
+        <div class="tbl-foot">
+          共 46 条 ｜ 每页 10 条
+          <div class="pager">
+            <button>‹</button><button class="on">1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>›</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- 新建 Agent 向导 -->
+<div class="modal-mask" id="m-create" style="align-items:center">
+  <div class="modal" style="max-width:640px">
+    <div class="modal-head"><h3>新建 Agent</h3><button class="icon-btn x" data-close-modal="m-create"><span data-ic="x"></span></button></div>
+    <div class="modal-body" style="max-height:70vh">
+      <div class="wiz-steps">
+        <div class="wiz-step on"><span class="n">1</span>基础信息</div>
+        <div class="wiz-step"><span class="n">2</span>能力编排</div>
+        <div class="wiz-step"><span class="n">3</span>确认发布</div>
+      </div>
+      <div class="tab-panel on">
+        <div class="form-grid" style="gap:14px">
+          <div class="field"><label>Agent 名称<span class="req">*</span></label><input class="input" placeholder="例如：合同审查 Agent"></div>
+          <div class="field"><label>负责人<span class="req">*</span></label><select class="select"><option>system_admin</option><option>ops_wang</option><option>dev_li</option></select></div>
+          <div class="field col-2"><label>描述</label><textarea class="textarea" placeholder="说明该 Agent 的业务目标、适用场景与预期效果…"></textarea></div>
+        </div>
+      </div>
+      <div style="border-top:1px solid var(--line);margin-top:18px;padding-top:18px">
+        <div class="field"><label>主模型<span class="req">*</span></label><select class="select"><option>通义千问 qwen-max</option><option>DeepSeek V3</option><option>私有微调模型 finetuned-cs-v2</option></select><div class="hint">创建后可在能力编排中追加备用模型与降级策略。</div></div>
+        <div style="margin-top:14px" class="field">
+          <label>挂载能力</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <label class="chip" style="cursor:pointer"><input type="checkbox" checked style="accent-color:var(--primary)"> 知识库检索</label>
+            <label class="chip" style="cursor:pointer"><input type="checkbox" checked style="accent-color:var(--primary)"> 工具调用</label>
+            <label class="chip" style="cursor:pointer"><input type="checkbox" style="accent-color:var(--primary)"> 多轮对话记忆</label>
+            <label class="chip" style="cursor:pointer"><input type="checkbox" style="accent-color:var(--primary)"> 流式输出</label>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-close-modal="m-create">取消</button>
+      <button class="btn btn-primary" onclick="closeModal('m-create'); toast('已创建草稿「未命名 Agent」，可继续编排后发布')">下一步</button>
+    </div>
+  </div>
+</div>
+
+<!-- 删除确认 -->
+<div class="modal-mask" id="m-del">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-head"><h3>删除 Agent</h3><button class="icon-btn x" data-close-modal="m-del"><span data-ic="x"></span></button></div>
+    <div class="modal-body">
+      <p style="font-size:13.5px">确认删除「<b id="del-name"></b>」？删除后其历史版本与监控数据将不可恢复。</p>
+      <p style="font-size:12px;color:var(--ink-faint);margin-top:8px">该操作需 <code style="font-family:var(--mono);background:var(--primary-soft);color:var(--primary-deep);padding:1px 5px;border-radius:3px">agent:delete</code> 权限。</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-close-modal="m-del">取消</button>
+      <button class="btn btn-primary" style="background:var(--amber)" onclick="closeModal('m-del'); toast('删除已提交')">确认删除</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-root"></div>
+<script src="js/main.js"></script>
+<script>
+  document.getElementById('ts-ic').outerHTML = ic('search');
+  document.getElementById('bell-ic').outerHTML = ic('bell');
+  document.getElementById('sb-ic').outerHTML = ic('search');
+
+  const DATA = [
+    ['客服问答 Agent', 'qwen-max', 'v3.2', 'run', 1284, '98.2%', '12-18 09:38'],
+    ['合同审查 Agent', 'DeepSeek V3', 'v2.1', 'run', 967, '96.8%', '12-18 09:21'],
+    ['数据日报 Agent', 'qwen-max', 'v1.4', 'run', 743, '100%', '12-18 08:00'],
+    ['知识库问答 Agent', 'finetuned-cs-v2', 'v1.0', 'run', 655, '94.1%', '12-18 07:52'],
+    ['周报助手 Agent', 'qwen-max', 'v1.2', 'draft', 0, '—', '12-17 16:40'],
+    ['SQL 生成 Agent', 'DeepSeek V3', 'v0.9', 'draft', 0, '—', '12-17 15:12'],
+    ['招聘简历筛选 Agent', 'GPT-4o', 'v1.1', 'off', 0, '—', '12-15 10:03'],
+    ['告警归因 Agent', 'finetuned-cs-v2', 'v2.0', 'off', 0, '—', '12-14 18:26'],
+  ];
+  const ST = {
+    run: '<span class="badge b-ok"><span class="dot"></span>运行中</span>',
+    draft: '<span class="badge b-warn"><span class="dot"></span>草稿</span>',
+    off: '<span class="badge b-off"><span class="dot"></span>已停用</span>',
+  };
+  function render() {
+    const q = document.getElementById('q').value.toLowerCase();
+    document.getElementById('agent-rows').innerHTML = DATA.filter(r => !q || r[0].toLowerCase().includes(q)).map(r => `
+      <tr data-st="${r[3]}">
+        <td><div class="name-cell">
+          <span class="avatar" style="width:30px;height:30px;font-size:12px;background:linear-gradient(135deg,var(--primary),var(--sky))">${ic('bot')}</span>
+          <span><a class="t" href="agent-detail.html">${r[0]}</a><div class="sub">ID: agent_${r[1].replace(/\s/g, '')}</div></span>
+        </div></td>
+        <td><span class="chip">${r[1]}</span></td>
+        <td><code style="font-family:var(--mono);font-size:12px;color:var(--primary-deep)">${r[2]}</code></td>
+        <td>${ST[r[3]]}</td>
+        <td class="num">${r[4].toLocaleString()}</td>
+        <td>
+          ${r[5] === '—' ? '<span style="color:var(--ink-faint)">—</span>' : `<div style="display:flex;align-items:center;gap:8px;min-width:120px"><div class="progress ${r[5] === '100%' ? 'ok' : ''}" style="width:64px"><i style="width:${r[5]}"></i></div><span style="font-size:12px;font-weight:600;color:var(--ink-muted)">${r[5]}</span></div>`}
+        </td>
+        <td style="color:var(--ink-muted);font-size:12.5px">${r[6]}</td>
+        <td class="actions">
+          <a class="btn-link" href="agent-detail.html">详情</a>
+          ${r[3] === 'run' ? '<button class="btn-link" onclick="toast(\'已暂停「' + r[0] + '」运行\'')">停用</button>' : '<button class="btn-link" onclick="toast(\'已启用「' + r[0] + '」，状态：运行中\'')">启用</button>'}
+          <button class="btn-link danger" onclick="document.getElementById('del-name').textContent='${r[0]}';openModal('m-del')">删除</button>
+        </td>
+      </tr>`).join('');
+  }
+  render();
+  document.getElementById('q').addEventListener('input', render);
+
+  // 状态页签
+  document.querySelectorAll('.tab[data-tab]').forEach(tab => tab.addEventListener('click', () => {
+    const st = tab.dataset.tab === 'all' ? null : tab.dataset.tab;
+    document.querySelectorAll('#agent-rows tr').forEach(tr => {
+      tr.style.display = (!st || tr.dataset.st === st) ? '' : 'none';
+    });
+  }));
+
+  document.querySelectorAll('[data-ic]').forEach(el => el.innerHTML = ic(el.dataset.ic));
+</script>
+</body>
+</html>

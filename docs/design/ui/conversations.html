@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>对话日志 · 辰光 Agent</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .cv-layout { display:grid; grid-template-columns:320px 1fr; gap:16px; }
+  .sess-list { max-height:640px; overflow-y:auto; border-radius:var(--radius); }
+  .sess-item .s-agent { font-size:11px; color:var(--primary-deep); font-weight:600; }
+  .sess-item .s-line { font-size:12px; color:var(--ink-muted); margin-top:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  @media (max-width: 1080px) { .cv-layout { grid-template-columns:1fr; } }
+</style>
+</head>
+<body data-page="conversations">
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="crumbs"><span>首页</span><span class="sep">›</span><span class="cur">对话日志</span></div>
+      <div class="top-search"><span id="ts-ic"></span><input type="text" placeholder="搜索 Agent、模型、知识库…" aria-label="全局搜索"></div>
+      <div class="topbar-right"><span class="env-tag">生产环境</span><a class="icon-btn" href="system-audit.html" title="告警"><span id="bell-ic"></span><span class="ping"></span></a></div>
+    </header>
+
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <div class="page-title">对话日志</div>
+          <div class="page-desc">全部 Agent 会话的落库记录 ｜ 今日 3,482 次调用 · 1,214 个会话</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-ghost" onclick="toast('日志已导出为 CSV（模拟）')"><span data-ic="download"></span>导出</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px">
+        <div class="grid cols-4" style="padding:0">
+          <div class="card kpi" style="border:none;box-shadow:none;border-right:1px solid var(--line)"><span class="kpi-label">今日会话</span><span class="kpi-value">1,214</span></div>
+          <div class="card kpi" style="border:none;box-shadow:none;border-right:1px solid var(--line)"><span class="kpi-label">轮次总数</span><span class="kpi-value">12,846</span></div>
+          <div class="card kpi" style="border:none;box-shadow:none;border-right:1px solid var(--line)"><span class="kpi-label">平均满意度</span><span class="kpi-value">4.6<small>/ 5</small></span></div>
+          <div class="card kpi" style="border:none;box-shadow:none"><span class="kpi-label">转人工率</span><span class="kpi-value">7.8<small>%</small></span><span class="kpi-delta up">▼ 1.2%（改善）</span></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px">
+        <div class="filter-bar">
+          <div class="search-box" style="width:300px"><span data-ic="search"></span><input type="text" placeholder="搜索会话内容 / 会话 ID…" id="q"></div>
+          <div class="select" style="width:150px"><option>全部 Agent</option><option>客服问答 Agent</option><option>合同审查 Agent</option><option>数据日报 Agent</option></div>
+          <div class="select" style="width:140px"><option>全部触发方</option><option>企业微信机器人</option><option>官网在线客服</option><option>API 调用</option></div>
+          <div class="select" style="width:130px"><option>最近 24 小时</option><option>最近 7 天</option><option>最近 30 天</option></div>
+          <button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="toast('筛选条件已重置')">清除筛选</button>
+        </div>
+      </div>
+
+      <div class="cv-layout">
+        <div class="card sess-list" id="sess"></div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">会话预览</div>
+              <div class="card-sub" id="prev-meta">conv_8f2a41 · 客服问答 Agent · 09:38</div>
+            </div>
+            <div class="tools"><a class="btn-link" href="conversation-detail.html">打开完整详情 →</a></div>
+          </div>
+          <div class="card-body">
+            <div class="chat-log">
+              <div class="msg user"><div class="m-av">客</div><div><div class="bubble">我的订单 #20261217-8821 怎么还没发货？</div><div class="m-meta"><span>09:38:02</span><span>轮次 1</span></div></div></div>
+              <div class="msg"><div class="m-av">AI</div><div style="flex:1"><div class="bubble">您好，帮您查到了：订单 <b>#20261217-8821</b> 目前处于 <b>仓库打包中</b>，预计 <b>12-18 18:00 前</b> 完成发货。您可在「订单中心 - 物流跟踪」查看实时状态。<div class="tool-line">⚙ 订单状态查询(order_id=20261217-8821) → 200 · 188ms</div></div><div class="m-meta"><span>09:38:04</span><span>qwen-max · 1,024 tokens · 检索 2 片段</span></div></div></div>
+              <div class="msg user"><div class="m-av">客</div><div><div class="bubble">能帮我改成顺丰吗？</div><div class="m-meta"><span>09:38:21</span><span>轮次 2</span></div></div></div>
+              <div class="msg"><div class="m-av">AI</div><div style="flex:1"><div class="bubble">可以的。该订单尚未出库，我为您切换为 <b>顺丰速运</b>，运费由商家承担（PLUS 会员权益）。已生成变更单 <b>T-20261217-0925</b>，无需额外操作。<div class="tool-line">⚙ 工单创建(type=承运变更, order=8821, carrier=SFC) → 201 · 340ms</div></div><div class="m-meta"><span>09:38:24</span><span>qwen-max · 862 tokens · 工具 1 次</span></div></div></div>
+              <div class="msg user"><div class="m-av">客</div><div><div class="bubble">好的，谢谢 🙏</div><div class="m-meta"><span>09:38:40</span><span>轮次 3</span></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div id="toast-root"></div>
+<script src="js/main.js"></script>
+<script>
+  document.getElementById('ts-ic').outerHTML = ic('search');
+  document.getElementById('bell-ic').outerHTML = ic('bell');
+  document.querySelectorAll('[data-ic]').forEach(el => el.innerHTML = ic(el.dataset.ic));
+
+  const SESS = [
+    ['客服问答 Agent', '订单 #20261217-8821 什么时候发货？', 'conv_8f2a41', '09:38 · 3 轮', 'api', '企业微信机器人'],
+    ['合同审查 Agent', '审查《采购框架协议》风险条款', 'conv_8f2b02', '09:21 · 1 轮', 'api', 'API 调用'],
+    ['数据日报 Agent', '生成 12-18 数据日报并推送', 'conv_8f2b1f', '08:00 · 1 轮', 'timer', '定时任务'],
+    ['知识库问答 Agent', '退换货政策里 PLUS 会员怎么赔？', 'conv_8f2b55', '07:52 · 6 轮', 'web', '官网在线客服'],
+    ['客服问答 Agent', '投诉物流一直不更新，要退款', 'conv_8f2b66', '07:44 · 11 轮 · 已转人工', 'web', '官网在线客服'],
+    ['周报助手 Agent', '汇总本周客服组指标（草稿）', 'conv_8f2c01', '昨日 16:40 · 2 轮', 'api', 'API 调用'],
+  ];
+  const AG = { api: ['var(--primary-soft)', 'var(--primary-deep)'], web: ['var(--teal-soft)', 'var(--teal)'], timer: ['var(--amber-soft)', 'var(--amber)'] };
+  document.getElementById('sess').innerHTML = SESS.map((s, i) => `
+    <a class="sess-item ${i === 0 ? 'on' : ''}" href="conversation-detail.html">
+      <div class="s-top">
+        <span class="s-title"><span class="s-agent">${s[0]}</span></span>
+        <span class="s-time">${s[3].split(' · ')[0]}</span>
+      </div>
+      <div class="s-line">${s[1]}</div>
+      <div style="display:flex;align-items:center;gap:6px;margin-top:5px">
+        <span class="s-agent" style="font-size:11px;color:var(--ink-faint);font-weight:500">${s[2]}</span>
+        <span class="s-agent" style="font-size:11px;font-weight:500">${s[4] === 'timer' ? '定时任务' : s[5]}</span>
+      </div>
+    </a>`).join('');
+
+  document.getElementById('q').addEventListener('input', function () {
+    document.querySelectorAll('#sess .sess-item').forEach(it => {
+      it.style.display = it.textContent.toLowerCase().includes(this.value.toLowerCase()) ? '' : 'none';
+    });
+  });
+</script>
+</body>
+</html>

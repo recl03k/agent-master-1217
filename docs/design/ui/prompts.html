@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompt 管理 · 辰光 Agent</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .pv-grid { display:grid; grid-template-columns:340px 1fr; min-height:380px; }
+  .pv-list { border-right:1px solid var(--line); overflow-y:auto; max-height:460px; }
+  .pv-item { padding:13px 16px; border-bottom:1px solid var(--line); cursor:pointer; display:flex; flex-direction:column; gap:4px; }
+  .pv-item:hover { background:var(--surface-2); }
+  .pv-item.on { background:var(--primary-soft); border-left:3px solid var(--primary); }
+  .pv-item .pv-t { font-size:13.5px; font-weight:700; color:var(--ink-strong); display:flex; align-items:center; gap:8px; }
+  .pv-item .pv-s { font-size:11.5px; color:var(--ink-faint); }
+  .pv-main { padding:22px 24px; }
+  .diff-add { background:var(--teal-soft); }
+  .diff-del { background:var(--amber-soft); text-decoration:line-through; color:var(--ink-muted); }
+  @media (max-width: 980px) { .pv-grid { grid-template-columns:1fr; } }
+</style>
+</head>
+<body data-page="prompts">
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="crumbs"><span>首页</span><span class="sep">›</span><span class="cur">Prompt 管理</span></div>
+      <div class="top-search"><span id="ts-ic"></span><input type="text" placeholder="搜索 Agent、模型、知识库…" aria-label="全局搜索"></div>
+      <div class="topbar-right"><span class="env-tag">生产环境</span><a class="icon-btn" href="system-audit.html" title="告警"><span id="bell-ic"></span><span class="ping"></span></a></div>
+    </header>
+
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <div class="page-title">Prompt 管理</div>
+          <div class="page-desc">共 32 个 Prompt 模板 ｜ 支持变量占位、版本快照与发布回滚</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-primary" onclick="openModal('m-new')"><span data-ic="plus"></span>新建 Prompt</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="filter-bar">
+          <div class="search-box"><span data-ic="search"></span><input type="text" placeholder="按名称 / 标识搜索" id="q"></div>
+          <div class="select" style="width:140px"><option>全部状态</option><option>已发布</option><option>草稿</option></div>
+          <button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="toast('筛选条件已重置')">清除筛选</button>
+        </div>
+        <div class="table-wrap">
+          <table class="tbl" id="ptbl">
+            <thead><tr><th style="width:24%">名称</th><th>标识符</th><th>被引用</th><th>状态</th><th>更新人</th><th>更新时间</th><th class="actions">操作</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><span class="t" style="font-weight:600;color:var(--ink-strong)">客服话术系统提示词</span></td>
+                <td><code style="font-family:var(--mono);font-size:12px;color:var(--primary-deep);background:var(--primary-soft);padding:1px 6px;border-radius:3px">cs_faq_system</code> · v12</td>
+                <td><span class="chip">客服问答 Agent 等 3 项</span></td>
+                <td><span class="badge b-ok"><span class="dot"></span>已发布</span></td>
+                <td>王琳</td><td style="color:var(--ink-muted)">12-16 14:22</td>
+                <td class="actions"><button class="btn-link" onclick="location.href='prompt-detail.html'">版本</button><button class="btn-link" onclick="toast('已复制模板内容')">复制</button><button class="btn-link danger" onclick="openModal('m-del')">删除</button></td>
+              </tr>
+              <tr>
+                <td><span class="t" style="font-weight:600;color:var(--ink-strong)">合同条款审查指令</span></td>
+                <td><code style="font-family:var(--mono);font-size:12px;color:var(--primary-deep);background:var(--primary-soft);padding:1px 6px;border-radius:3px">contract_review</code> · v7</td>
+                <td><span class="chip">合同审查 Agent</span></td>
+                <td><span class="badge b-ok"><span class="dot"></span>已发布</span></td>
+                <td>法务组 · 陈晨</td><td style="color:var(--ink-muted)">12-15 11:08</td>
+                <td class="actions"><button class="btn-link" onclick="location.href='prompt-detail.html'">版本</button><button class="btn-link" onclick="toast('已复制模板内容')">复制</button><button class="btn-link danger" onclick="openModal('m-del')">删除</button></td>
+              </tr>
+              <tr>
+                <td><span class="t" style="font-weight:600;color:var(--ink-strong)">数据日报生成模板</span></td>
+                <td><code style="font-family:var(--mono);font-size:12px;color:var(--primary-deep);background:var(--primary-soft);padding:1px 6px;border-radius:3px">daily_report</code> · v4</td>
+                <td><span class="chip">数据日报 Agent</span></td>
+                <td><span class="badge b-warn"><span class="dot"></span>草稿</span></td>
+                <td>数据组 · 赵磊</td><td style="color:var(--ink-muted)">12-14 16:45</td>
+                <td class="actions"><button class="btn-link" onclick="location.href='prompt-detail.html'">版本</button><button class="btn-link" onclick="toast('已复制模板内容')">复制</button><button class="btn-link danger" onclick="openModal('m-del')">删除</button></td>
+              </tr>
+              <tr>
+                <td><span class="t" style="font-weight:600;color:var(--ink-strong)">SQL 生成与解释</span></td>
+                <td><code style="font-family:var(--mono);font-size:12px;color:var(--primary-deep);background:var(--primary-soft);padding:1px 6px;border-radius:3px">sql_gen</code> · v2</td>
+                <td><span class="chip">SQL 生成 Agent</span></td>
+                <td><span class="badge b-warn"><span class="dot"></span>草稿</span></td>
+                <td>研发 · 李强</td><td style="color:var(--ink-muted)">12-12 09:31</td>
+                <td class="actions"><button class="btn-link" onclick="location.href='prompt-detail.html'">版本</button><button class="btn-link" onclick="toast('已复制模板内容')">复制</button><button class="btn-link danger" onclick="openModal('m-del')">删除</button></td>
+              </tr>
+              <tr>
+                <td><span class="t" style="font-weight:600;color:var(--ink-strong)">工单摘要提取</span></td>
+                <td><code style="font-family:var(--mono);font-size:12px;color:var(--primary-deep);background:var(--primary-soft);padding:1px 6px;border-radius:3px">ticket_summary</code> · v9</td>
+                <td><span class="chip">告警归因 Agent 等 2 项</span></td>
+                <td><span class="badge b-ok"><span class="dot"></span>已发布</span></td>
+                <td>运维组 · 孙浩</td><td style="color:var(--ink-muted)">12-08 17:50</td>
+                <td class="actions"><button class="btn-link" onclick="location.href='prompt-detail.html'">版本</button><button class="btn-link" onclick="toast('已复制模板内容')">复制</button><button class="btn-link danger" onclick="openModal('m-del')">删除</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="tbl-foot">共 32 条 ｜ 每页 10 条<div class="pager"><button>‹</button><button class="on">1</button><button>2</button><button>3</button><button>4</button><button>›</button></div></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="modal-mask" id="m-new" style="align-items:center">
+  <div class="modal">
+    <div class="modal-head"><h3>新建 Prompt</h3><button class="icon-btn x" data-close-modal="m-new"><span data-ic="x"></span></button></div>
+    <div class="modal-body">
+      <div class="form-grid" style="gap:14px">
+        <div class="field"><label>名称<span class="req">*</span></label><input class="input" placeholder="例如：会议纪要生成模板"></div>
+        <div class="field"><label>标识符<span class="req">*</span></label><input class="input" placeholder="meeting_minutes（小写字母与下划线）"><div class="hint">唯一标识，发布后不建议修改</div></div>
+        <div class="field col-2"><label>模板内容<span class="req">*</span></label>
+          <textarea class="textarea" style="font-family:var(--mono);font-size:12.5px">你是一名专业的会议纪要助手。请将以下会议记录整理为结构化纪要：
+- 议题与结论
+- 行动项（负责人 / 截止时间）
+- 风险提示
+
+会议记录：
+{{meeting_raw}}
+</textarea>
+          <div class="hint">支持 <code style="font-family:var(--mono)">{{变量}}</code> 占位符，运行时由 Agent 注入</div></div>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" data-close-modal="m-new">取消</button><button class="btn btn-primary" onclick="closeModal('m-new'); toast('Prompt 草稿已创建')">创建草稿</button></div>
+  </div>
+</div>
+
+<div class="modal-mask" id="m-del">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-head"><h3>删除 Prompt</h3><button class="icon-btn x" data-close-modal="m-del"><span data-ic="x"></span></button></div>
+    <div class="modal-body"><p style="font-size:13.5px">确认删除该 Prompt？<b>正在被 Agent / 模型引用的模板无法删除</b>，需先解除引用。</p><p style="font-size:12px;color:var(--ink-faint);margin-top:8px">需 <code style="font-family:var(--mono);background:var(--primary-soft);color:var(--primary-deep);padding:1px 5px;border-radius:3px">prompt:delete</code> 权限。</p></div>
+    <div class="modal-foot"><button class="btn btn-ghost" data-close-modal="m-del">取消</button><button class="btn btn-primary" style="background:var(--amber)" onclick="closeModal('m-del'); toast('删除已提交')">确认删除</button></div>
+  </div>
+</div>
+
+<div id="toast-root"></div>
+<script src="js/main.js"></script>
+<script>
+  document.getElementById('ts-ic').outerHTML = ic('search');
+  document.getElementById('bell-ic').outerHTML = ic('bell');
+  document.querySelectorAll('[data-ic]').forEach(el => el.innerHTML = ic(el.dataset.ic));
+  const q = document.getElementById('q');
+  q.addEventListener('input', () => {
+    document.querySelectorAll('#ptbl tbody tr').forEach(tr => {
+      tr.style.display = tr.textContent.toLowerCase().includes(q.value.toLowerCase()) ? '' : 'none';
+    });
+  });
+</script>
+</body>
+</html>
