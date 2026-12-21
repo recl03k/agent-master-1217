@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>工具管理 · 辰光 Agent</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .tdesc { font-size:12px; color:var(--ink-muted); max-width:300px; line-height:1.55; }
+  .call-cell { font-size:12.5px; font-variant-numeric:tabular-nums; }
+  .call-cell .ok { color:var(--teal); font-weight:600; }
+  .call-cell .err { color:var(--amber); font-weight:600; }
+</style>
+</head>
+<body data-page="tools">
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="crumbs"><span>首页</span><span class="sep">›</span><span class="cur">工具管理</span></div>
+      <div class="top-search"><span id="ts-ic"></span><input type="text" placeholder="搜索 Agent、模型、知识库…" aria-label="全局搜索"></div>
+      <div class="topbar-right"><span class="env-tag">生产环境</span><a class="icon-btn" href="system-audit.html" title="告警"><span id="bell-ic"></span><span class="ping"></span></a></div>
+    </header>
+
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <div class="page-title">工具管理</div>
+          <div class="page-desc">可被 Agent 调用的外部能力 ｜ 共 9 个工具，7 个启用中（创建/变更需 tool:update 权限）</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-primary" onclick="openModal('m-tool')"><span data-ic="plus"></span>注册工具</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="filter-bar">
+          <div class="search-box"><span data-ic="search"></span><input type="text" placeholder="搜索工具名称 / 标识…" id="q"></div>
+          <div class="select" style="width:130px"><option>全部类型</option><option>HTTP API</option><option>函数插件</option><option>内置</option></div>
+          <div class="select" style="width:130px"><option>全部状态</option><option>启用</option><option>禁用</option></div>
+        </div>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th style="width:24%">工具</th><th>说明</th><th>类型</th><th>被引用</th><th class="num">近 24h 调用</th><th>成功率</th><th>状态</th><th class="actions">操作</th></tr></thead>
+            <tbody id="t-body">
+              <tr>
+                <td><div class="name-cell"><span class="t">工单查询 API</span><div class="sub">ticket_query · /v1/tickets</div></div></td>
+                <td><div class="tdesc">按工单号 / 订单号查询工单状态、处理人与时间线</div></td>
+                <td><span class="chip">HTTP API</span></td>
+                <td><span class="chip">客服问答 Agent 等 3 项</span></td>
+                <td class="call-cell"><span class="ok">4,182</span> 次</td>
+                <td><div style="display:flex;align-items:center;gap:8px;min-width:110px"><div class="progress ok" style="width:56px"><i style="width:99.2%"></i></div><span style="font-size:12px;font-weight:600">99.2%</span></div></td>
+                <td><span class="badge b-ok"><span class="dot"></span>启用</span></td>
+                <td class="actions"><button class="btn-link" onclick="openModal('m-test')">测试</button><a class="btn-link" href="tool-detail.html">详情</a><button class="btn-link danger" onclick="toast('「工单查询 API」已禁用')">禁用</button></td>
+              </tr>
+              <tr>
+                <td><div class="name-cell"><span class="t">订单状态查询</span><div class="sub">order_status · /v1/orders/{id}</div></div></td>
+                <td><div class="tdesc">查询订单物流状态、预计送达时间与承运商单号</div></td>
+                <td><span class="chip">HTTP API</span></td>
+                <td><span class="chip">客服问答 Agent 等 2 项</span></td>
+                <td class="call-cell"><span class="ok">3,860</span> 次</td>
+                <td><div style="display:flex;align-items:center;gap:8px;min-width:110px"><div class="progress ok" style="width:56px"><i style="width:98.7%"></i></div><span style="font-size:12px;font-weight:600">98.7%</span></div></td>
+                <td><span class="badge b-ok"><span class="dot"></span>启用</span></td>
+                <td class="actions"><button class="btn-link" onclick="openModal('m-test')">测试</button><a class="btn-link" href="tool-detail.html">详情</a><button class="btn-link danger" onclick="toast('「订单状态查询」已禁用')">禁用</button></td>
+              </tr>
+              <tr>
+                <td><div class="name-cell"><span class="t">SQL 只读查询</span><div class="sub">db_query · 仅 SELECT</div></div></td>
+                <td><div class="tdesc">对 BI 只读库执行受控 SQL，结果自动脱敏（手机号/证件号）</div></td>
+                <td><span class="chip">函数插件</span></td>
+                <td><span class="chip">数据日报 Agent</span></td>
+                <td class="call-cell"><span class="ok">743</span> 次</td>
+                <td><div style="display:flex;align-items:center;gap:8px;min-width:110px"><div class="progress ok" style="width:56px"><i style="width:100%"></i></div><span style="font-size:12px;font-weight:600">100%</span></div></td>
+                <td><span class="badge b-ok"><span class="dot"></span>启用</span></td>
+                <td class="actions"><button class="btn-link" onclick="openModal('m-test')">测试</button><a class="btn-link" href="tool-detail.html">详情</a><button class="btn-link danger" onclick="toast('「SQL 只读查询」已禁用')">禁用</button></td>
+              </tr>
+              <tr>
+                <td><div class="name-cell"><span class="t">企业搜索（Web）</span><div class="sub">web_search · 内网+公开</div></div></td>
+                <td><div class="tdesc">检索企业内网文档与公开网页，返回摘要与来源链接</div></td>
+                <td><span class="chip">函数插件</span></td>
+                <td><span class="chip">知识库问答 Agent</span></td>
+                <td class="call-cell"><span class="ok">1,204</span> 次</td>
+                <td><div style="display:flex;align-items:center;gap:8px;min-width:110px"><div class="progress ok" style="width:56px"><i style="width:97.9%"></i></div><span style="font-size:12px;font-weight:600">97.9%</span></div></td>
+                <td><span class="badge b-ok"><span class="dot"></span>启用</span></td>
+                <td class="actions"><button class="btn-link" onclick="openModal('m-test')">测试</button><a class="btn-link" href="tool-detail.html">详情</a><button class="btn-link danger" onclick="toast('「企业搜索」已禁用')">禁用</button></td>
+              </tr>
+              <tr>
+                <td><div class="name-cell"><span class="t">代码解释执行</span><div class="sub">code_exec · 沙箱 Python</div></div></td>
+                <td><div class="tdesc">在隔离沙箱内执行 Python 片段（数据计算、图表生成），单次 ≤ 60s</div></td>
+                <td><span class="chip">函数插件</span></td>
+                <td><span class="chip">—</span></td>
+                <td class="call-cell"><span class="err">—</span></td>
+                <td><span style="color:var(--ink-faint)">—</span></td>
+                <td><span class="badge b-off"><span class="dot"></span>禁用</span></td>
+                <td class="actions"><button class="btn-link" onclick="openModal('m-test')">测试</button><a class="btn-link" href="tool-detail.html">详情</a><button class="btn-link" onclick="toast('「代码解释执行」已启用')">启用</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="tbl-foot">共 9 个工具 ｜ 每页 10 个<div class="pager"><button>‹</button><button class="on">1</button><button>›</button></div></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- 注册工具 -->
+<div class="modal-mask" id="m-tool" style="align-items:center">
+  <div class="modal" style="max-width:580px">
+    <div class="modal-head"><h3>注册工具</h3><button class="icon-btn x" data-close-modal="m-tool"><span data-ic="x"></span></button></div>
+    <div class="modal-body">
+      <div class="form-grid" style="gap:14px">
+        <div class="field"><label>名称<span class="req">*</span></label><input class="input" placeholder="例如：库存查询 API"></div>
+        <div class="field"><label>类型<span class="req">*</span></label><select class="select"><option>HTTP API</option><option>函数插件</option><option>内置工具</option></select></div>
+        <div class="field col-2"><label>端点 / 入口<span class="req">*</span></label><input class="input" placeholder="https://api.example.com/v1/stock"></div>
+        <div class="field col-2"><label>参数 Schema（JSON）<span class="req">*</span></label>
+          <textarea class="textarea" style="font-family:var(--mono);font-size:12px">{ "sku": "string, 商品SKU", "warehouse": "string, 仓库编码, 可选" }</textarea>
+          <div class="hint">Agent 将依据该描述构造调用参数；描述越清晰，调用成功率越高</div></div>
+        <div class="field col-2" style="flex-direction:row;align-items:center;gap:10px">
+          <label class="switch" aria-label="立即启用"><input type="checkbox" checked><span class="track"></span></label>
+          <span style="font-size:13px;font-weight:600">保存后立即启用（可被 Agent 挂载）</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" data-close-modal="m-tool">取消</button><button class="btn btn-primary" onclick="closeModal('m-tool'); toast('工具已注册并完成连接测试')">注册并测试</button></div>
+  </div>
+</div>
+
+<!-- 工具测试 -->
+<div class="modal-mask" id="m-test" style="align-items:center">
+  <div class="modal" style="max-width:580px">
+    <div class="modal-head"><h3>工具调用测试</h3><button class="icon-btn x" data-close-modal="m-test"><span data-ic="x"></span></button></div>
+    <div class="modal-body">
+      <div class="form-grid" style="gap:14px">
+        <div class="field"><label>参数：sku<span class="req">*</span></label><input class="input" value="SKU-8821"></div>
+        <div class="field"><label>参数：warehouse</label><input class="input" value="WH-EAST-01" placeholder="可选"></div>
+      </div>
+      <div id="test-out" style="display:none;margin-top:16px">
+        <div style="font-size:12.5px;font-weight:700;color:var(--ink-strong);margin-bottom:8px">响应（220 ms · 200 OK）</div>
+        <div class="codebox">{
+  <span class="k">"sku"</span>: <span class="s">"SKU-8821"</span>,
+  <span class="k">"warehouse"</span>: <span class="s">"WH-EAST-01"</span>,
+  <span class="k">"stock"</span>: <span class="n">142</span>,
+  <span class="k">"inbound_eta"</span>: <span class="s">"2026-12-20 14:00"</span>
+}</div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-close-modal="m-test">关闭</button>
+      <button class="btn btn-primary" onclick="document.getElementById('test-out').style.display='block'; toast('调用成功，耗时 220ms')">发起调用</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-root"></div>
+<script src="js/main.js"></script>
+<script>
+  document.getElementById('ts-ic').outerHTML = ic('search');
+  document.getElementById('bell-ic').outerHTML = ic('bell');
+  document.querySelectorAll('[data-ic]').forEach(el => el.innerHTML = ic(el.dataset.ic));
+  document.getElementById('q').addEventListener('input', function () {
+    document.querySelectorAll('#t-body tr').forEach(tr => {
+      tr.style.display = tr.textContent.toLowerCase().includes(this.value.toLowerCase()) ? '' : 'none';
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>登录 · 辰光 Agent 平台</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .login-wrap {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+  }
+  .login-hero {
+    background:
+      radial-gradient(560px 380px at 18% 22%, rgba(111, 163, 212, .28), transparent 70%),
+      radial-gradient(520px 420px at 82% 86%, rgba(47, 111, 180, .22), transparent 70%),
+      linear-gradient(150deg, #0E2033 0%, #16324F 58%, #1D4266 100%);
+    color: #EAF2FB;
+    display: flex; flex-direction: column;
+    justify-content: center;
+    padding: 64px 72px;
+    position: relative;
+    overflow: hidden;
+  }
+  .login-hero .h-tag {
+    font-size: 12px; font-weight: 600; letter-spacing: .14em;
+    color: #8FB4DD;
+    border: 1px solid rgba(143, 180, 221, .35);
+    border-radius: 4px; padding: 4px 10px;
+    display: inline-block; margin-bottom: 26px;
+  }
+  .login-hero h1 { font-size: 34px; line-height: 1.3; letter-spacing: -.02em; font-weight: 700; max-width: 420px; }
+  .login-hero h1 em { font-style: normal; color: #9FC3E8; }
+  .login-hero p { margin-top: 16px; font-size: 14px; color: #A9C0D8; max-width: 400px; }
+  .hero-stats { display: flex; gap: 44px; margin-top: 44px; }
+  .hero-stats .n { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .hero-stats .l { font-size: 12px; color: #7E9BBE; margin-top: 3px; }
+  .hero-glyph {
+    position: absolute; right: 52px; top: 50%; transform: translateY(-50%);
+    width: 148px; height: 148px; color: rgba(143, 180, 221, .5);
+  }
+  .hero-glyph svg { width: 100%; height: 100%; }
+  .login-pane {
+    background: var(--surface);
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 56px 64px;
+  }
+  .login-brand { display: flex; align-items: center; gap: 11px; margin-bottom: 40px; }
+  .login-brand .brand-mark { width: 40px; height: 40px; }
+  .login-brand .brand-mark svg { width: 22px; height: 22px; }
+  .login-brand .t { font-size: 17px; font-weight: 700; color: var(--ink-strong); }
+  .login-brand .s { font-size: 11.5px; color: var(--ink-faint); }
+  .login-pane h2 { font-size: 22px; font-weight: 700; color: var(--ink-strong); }
+  .login-pane .sub { font-size: 13px; color: var(--ink-muted); margin: 6px 0 28px; }
+  .login-form { display: flex; flex-direction: column; gap: 16px; }
+  .login-form .field { gap: 7px; }
+  .cap-row { display: flex; gap: 10px; }
+  .cap-row .input { flex: 1; }
+  .cap-img {
+    width: 118px; height: 40px; flex-shrink: 0;
+    background:
+      repeating-linear-gradient(90deg, var(--surface-2) 0 8px, var(--line) 8px 10px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    display: grid; place-items: center;
+    font-family: var(--mono); font-size: 17px; font-weight: 700;
+    letter-spacing: 6px; color: var(--primary-deep);
+    user-select: none;
+  }
+  .login-foot { margin-top: 34px; font-size: 12px; color: var(--ink-faint); text-align: center; }
+  .login-foot a { color: var(--primary); font-weight: 600; }
+  @media (max-width: 900px) {
+    .login-wrap { grid-template-columns: 1fr; }
+    .login-hero { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="login-wrap">
+  <aside class="login-hero">
+    <span class="h-tag">CHENGUANG AGENT PLATFORM</span>
+    <h1>企业级智能 Agent<br><em>编排与运营平台</em></h1>
+    <p>统一编排模型、Prompt、知识库与工具，以接口级 RBAC 权限保障每一次调用可控、可审计、可追溯。</p>
+    <div class="hero-stats">
+      <div><div class="n">10</div><div class="l">功能模块</div></div>
+      <div><div class="n">41</div><div class="l">权限码</div></div>
+      <div><div class="n">99.98%</div><div class="l">网关可用率</div></div>
+    </div>
+    <div class="hero-glyph" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1">
+        <path d="M12 3l7 4v10l-7 4-7-4V7z"/><path d="M12 8v8M9 10.5l3 2.5 3-2.5"/>
+      </svg>
+    </div>
+  </aside>
+
+  <main class="login-pane">
+    <div class="login-brand">
+      <div class="brand-mark" id="lb-mark"></div>
+      <div>
+        <div class="t">辰光 Agent</div>
+        <div class="s">Enterprise 企业版</div>
+      </div>
+    </div>
+    <h2>登录工作台</h2>
+    <div class="sub">使用企业管理员分配的账号登录，Token 有效期 30 分钟</div>
+
+    <form class="login-form" onsubmit="event.preventDefault(); toast('登录成功，正在进入工作台'); setTimeout(()=>location.href='index.html', 700);">
+      <div class="field">
+        <label>用户名<span class="req">*</span></label>
+        <input class="input" type="text" value="admin" placeholder="请输入用户名" required>
+      </div>
+      <div class="field">
+        <label>密码<span class="req">*</span></label>
+        <input class="input" type="password" value="••••••" placeholder="请输入密码" required>
+      </div>
+      <div class="field">
+        <label>图形验证码<span class="req">*</span></label>
+        <div class="cap-row">
+          <input class="input" type="text" maxlength="4" placeholder="请输入验证码" required>
+          <span class="cap-img" title="点击刷新">7K4M</span>
+        </div>
+      </div>
+      <button class="btn btn-primary" type="submit" style="justify-content:center;padding:11px;font-size:14px">登 录</button>
+    </form>
+
+    <div class="login-foot">演示环境：管理员 <code style="font-family:var(--mono);background:var(--primary-soft);color:var(--primary-deep);padding:1px 6px;border-radius:3px">admin / 123456</code> ｜ 遇到权限问题请联系 <a href="system-audit.html">系统管理员</a></div>
+  </main>
+</div>
+
+<div id="toast-root"></div>
+<script src="js/main.js"></script>
+<script>
+  document.getElementById('lb-mark').innerHTML = ic('logo');
+</script>
+</body>
+</html>

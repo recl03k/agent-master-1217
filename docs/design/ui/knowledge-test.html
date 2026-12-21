@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>检索测试 · 辰光 Agent</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .rt-grid { display:grid; grid-template-columns:380px 1fr; gap:0; min-height:520px; }
+  .rt-left { border-right:1px solid var(--line); }
+  .rt-left .card-body { display:flex; flex-direction:column; gap:16px; }
+  .hit { padding:13px 15px; border-bottom:1px solid var(--line); }
+  .hit:last-child { border-bottom:none; }
+  .hit-top { display:flex; align-items:center; gap:9px; margin-bottom:7px; }
+  .sim { font-family:var(--mono); font-size:12px; font-weight:700; color:var(--teal); background:var(--teal-soft); border-radius:4px; padding:2px 8px; }
+  .hit-doc { font-size:12px; color:var(--ink-faint); }
+  .hit-text { font-size:13px; color:var(--ink); line-height:1.7; }
+  .hit-text mark { background:#FDEEC8; color:inherit; border-radius:2px; padding:0 2px; }
+  .empty-hits { padding:40px; text-align:center; color:var(--ink-faint); font-size:13px; }
+  @media (max-width: 980px) { .rt-grid { grid-template-columns:1fr; } .rt-left { border-right:none; border-bottom:1px solid var(--line); } }
+</style>
+</head>
+<body data-page="knowledge">
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="crumbs"><span>首页</span><span class="sep">›</span><a href="knowledge.html" style="color:var(--ink-muted)">知识库</a><span class="sep">›</span><a href="knowledge-detail.html" style="color:var(--ink-muted)">客服话术库</a><span class="sep">›</span><span class="cur">检索测试</span></div>
+      <div class="top-search"><span id="ts-ic"></span><input type="text" placeholder="搜索 Agent、模型、知识库…" aria-label="全局搜索"></div>
+      <div class="topbar-right"><span class="env-tag">生产环境</span><a class="icon-btn" href="system-audit.html" title="告警"><span id="bell-ic"></span><span class="ping"></span></a></div>
+    </header>
+
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <div class="page-title">检索测试 · 客服话术库</div>
+          <div class="page-desc">以最终用户视角验证分段召回质量 ｜ 需 knowledge:list 权限</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body pad-0">
+          <div class="rt-grid">
+            <div class="rt-left">
+              <div class="card-body">
+                <div class="field">
+                  <label>测试问题<span class="req">*</span></label>
+                  <textarea class="textarea" id="q" rows="3">我的订单一直显示「已揽收」但没有物流更新，算丢件吗？</textarea>
+                </div>
+                <div class="form-grid" style="gap:12px;margin-top:14px">
+                  <div class="field"><label>Top-K</label><select class="select"><option>4（当前线上值）</option><option>1</option><option>2</option><option>5</option><option>10</option></select></div>
+                  <div class="field"><label>相似度阈值</label><input class="input" type="number" value="0.72" step="0.02" min="0" max="1"></div>
+                </div>
+                <div style="display:flex;gap:10px;margin-top:16px">
+                  <button class="btn btn-primary" style="flex:1;justify-content:center" onclick="runTest()">开始检索</button>
+                  <button class="btn btn-ghost" onclick="toast('查询已保存为用例 cs-case-12')"><span data-ic="doc"></span>存为用例</button>
+                </div>
+                <div class="hint" style="font-size:11.5px;color:var(--ink-faint);margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
+                  提示：阈值与 Top-K 与「客服问答 Agent」线上配置一致，测试结果可直接反映线上召回表现。
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column">
+              <div class="card-head" style="border-bottom:1px solid var(--line)">
+                <div class="card-title" id="res-title">检索结果</div>
+                <div class="tools" id="res-meta" style="font-size:11.5px;color:var(--ink-faint)">等待检索…</div>
+              </div>
+              <div id="hits">
+                <div class="hit">
+                  <div class="hit-top"><span class="sim">0.91</span><span class="hit-doc">物流异常场景安抚话术 §3.2 · logistics_sop.docx</span><button class="btn-link" style="margin-left:auto" onclick="toast('分段内容已复制')">复制</button></div>
+                  <div class="hit-text">「已揽收」状态表示包裹已移交承运商。若 <mark>超过 24 小时无物流更新</mark>，请引导用户在订单页点击「催件」，系统将在 2 小时内通知承运商核查；<mark>超过 48 小时仍无更新</mark>则视为疑似丢件，按「丢件」流程处理（转专席 + 24h 内给结论）。</div>
+                </div>
+                <div class="hit">
+                  <div class="hit-top"><span class="sim">0.86</span><span class="hit-doc">退换货政策 FAQ · Q19 · faq_0112.pdf</span><button class="btn-link" style="margin-left:auto" onclick="toast('分段内容已复制')">复制</button></div>
+                  <div class="hit-text">疑似丢件的赔付标准：未签收前丢件由商家承担，<mark>赔付上限为订单实付金额</mark>，用户无需提供额外证明。客服可在工单中直接发起「丢件赔付」审批。</div>
+                </div>
+                <div class="hit">
+                  <div class="hit-top"><span class="sim">0.79</span><span class="hit-doc">投诉升级处理指引 §5 · complaint_escalation.pdf</span><button class="btn-link" style="margin-left:auto" onclick="toast('分段内容已复制')">复制</button></div>
+                  <div class="hit-text">用户连续两次表达不满时（如对处理时效不满），<mark>立即转人工专席</mark>并附上下文摘要，避免让用户重复描述问题。转接后系统自动标记工单为高优先级。</div>
+                </div>
+                <div class="hit">
+                  <div class="hit-top"><span class="sim">0.74</span><span class="hit-doc">会员等级权益对照表 · vip.md</span><button class="btn-link" style="margin-left:auto" onclick="toast('分段内容已复制')">复制</button></div>
+                  <div class="hit-text">PLUS 会员在物流异常场景可触发「极速赔付」：<mark>丢件确认 2 小时内</mark>到账赔付，且赠送 20 元无门槛券。回复时注意说明会员专属通道入口。</div>
+                </div>
+              </div>
+              <div class="empty-hits" id="empty" style="display:none">未命中任何分段 —— 尝试降低阈值或更换问法</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div id="toast-root"></div>
+<script src="js/main.js"></script>
+<script>
+  document.getElementById('ts-ic').outerHTML = ic('search');
+  document.getElementById('bell-ic').outerHTML = ic('bell');
+  document.querySelectorAll('[data-ic]').forEach(el => el.innerHTML = ic(el.dataset.ic));
+
+  function runTest() {
+    const q = document.getElementById('q').value.trim();
+    const meta = document.getElementById('res-meta');
+    const hits = document.getElementById('hits');
+    const empty = document.getElementById('empty');
+    if (!q) { toast('请先输入测试问题', 'help'); return; }
+    meta.textContent = '检索中…';
+    hits.style.opacity = '.35';
+    setTimeout(() => {
+      hits.style.opacity = '1';
+      document.getElementById('res-title').textContent = `检索结果 · 「${q.slice(0, 18)}${q.length > 18 ? '…' : ''}」`;
+      meta.innerHTML = `命中 4 / 4 段 ｜ 耗时 <b style="color:var(--ink)">46 ms</b> ｜ text-embedding-v3`;
+    }, 620);
+  }
+</script>
+</body>
+</html>

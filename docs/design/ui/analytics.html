@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数据统计 · 辰光 Agent</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .ac { display:grid; grid-template-columns:1.5fr 1fr; gap:16px; }
+  .ac2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px; }
+  @media (max-width: 1100px) { .ac, .ac2 { grid-template-columns:1fr; } }
+</style>
+</head>
+<body data-page="analytics">
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="crumbs"><span>首页</span><span class="sep">›</span><span class="cur">数据统计</span></div>
+      <div class="top-search"><span id="ts-ic"></span><input type="text" placeholder="搜索 Agent、模型、知识库…" aria-label="全局搜索"></div>
+      <div class="topbar-right"><span class="env-tag">生产环境</span><a class="icon-btn" href="system-audit.html" title="告警"><span id="bell-ic"></span><span class="ping"></span></a></div>
+    </header>
+
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <div class="page-title">数据统计</div>
+          <div class="page-desc">平台运营指标 · 统计周期 <b>2026-12-05 ~ 12-18</b> ｜ 数据每小时汇总一次，T+0 可见</div>
+        </div>
+        <div class="page-actions">
+          <div class="pill-tabs"><button class="tab on">近 14 天</button><button class="tab">近 30 天</button><button class="tab">自定义</button></div>
+          <button class="btn btn-ghost" onclick="toast('报表已导出为 XLSX（模拟）')"><span data-ic="download"></span>导出报表</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px">
+        <div class="grid cols-4" style="padding:0">
+          <div class="card kpi" style="border:none;box-shadow:none;border-right:1px solid var(--line)">
+            <span class="kpi-label">总调用量（14 天）</span><span class="kpi-value">17.4<small>万次</small></span><span class="kpi-delta up">▲ 22.6% 环比</span>
+            <span id="s1"></span>
+          </div>
+          <div class="card kpi" style="border:none;box-shadow:none;border-right:1px solid var(--line)">
+            <span class="kpi-label">Token 消耗</span><span class="kpi-value">26.8<small>百万</small></span><span class="kpi-delta up">▲ 18.3% 环比</span>
+            <span id="s2"></span>
+          </div>
+          <div class="card kpi" style="border:none;box-shadow:none;border-right:1px solid var(--line)">
+            <span class="kpi-label">估算成本</span><span class="kpi-value">¥3,420<small></small></span><span class="kpi-delta down">▼ 5.1% 环比（降级策略生效）</span>
+            <span id="s3"></span>
+          </div>
+          <div class="card kpi" style="border:none;box-shadow:none">
+            <span class="kpi-label">会话满意度</span><span class="kpi-value">4.6<small>/ 5</small></span><span class="kpi-delta up">▲ 0.2 环比</span>
+            <span id="s4"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ac">
+        <div class="card">
+          <div class="card-head">
+            <div><div class="card-title">调用量与 Token 双轴趋势</div><div class="card-sub">柱：调用次数 ｜ 线：Token（百万）</div></div>
+            <div class="tools"><span class="chart-tip">悬停查看单日明细（原型模拟）</span></div>
+          </div>
+          <div class="card-body"><div id="c-trend"></div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div><div class="card-title">各 Agent 调用占比</div><div class="card-sub">近 14 天</div></div>
+          </div>
+          <div class="card-body" id="c-share" style="display:flex;gap:22px;align-items:center"></div>
+        </div>
+      </div>
+
+      <div class="ac2">
+        <div class="card">
+          <div class="card-head"><div><div class="card-title">模型成本分布</div><div class="card-sub">按服务商 × 模型（元）</div></div><div class="tools"><a class="btn-link" href="models.html">模型清单 →</a></div></div>
+          <div class="card-body"><div id="c-cost"></div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div><div class="card-title">失败原因 TOP 5</div><div class="card-sub">近 14 天共 312 次失败</div></div><div class="tools"><a class="btn-link" href="system-audit.html">审计 →</a></div></div>
+          <div class="card-body" id="c-fail"></div>
+        </div>
+      </div>
+
+      <div class="card mt-16">
+        <div class="card-head"><div><div class="card-title">Agent 调用排行</div><div class="card-sub">按 14 天调用量</div></div></div>
+        <div class="card-body" id="c-rank"></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div id="toast-root"></div>
+<script src="js/main.js"></script>
+<script>
+  document.getElementById('ts-ic').outerHTML = ic('search');
+  document.getElementById('bell-ic').outerHTML = ic('bell');
+  document.querySelectorAll('[data-ic]').forEach(el => el.innerHTML = ic(el.dataset.ic));
+
+  document.getElementById('s1').innerHTML = sparkline([9, 10, 11, 12, 13, 15, 17], 84, 26, 'var(--teal)');
+  document.getElementById('s2').innerHTML = sparkline([1.4, 1.8, 1.7, 2.1, 2.4, 2.2, 2.68]);
+  document.getElementById('s3').innerHTML = sparkline([410, 380, 390, 360, 340, 330, 342], 84, 26, 'var(--amber)');
+  document.getElementById('s4').innerHTML = sparkline([4.2, 4.3, 4.4, 4.35, 4.5, 4.55, 4.6], 84, 26, 'var(--teal)');
+
+  // 双轴趋势
+  barChart(document.getElementById('c-trend'), {
+    days: ['12-05','12-06','12-07','12-08','12-09','12-10','12-11','12-12','12-13','12-14','12-15','12-16','12-17','12-18'],
+    a: [840, 920, 880, 980, 1050, 990, 1120, 1240, 1180, 1310, 1260, 1420, 1560, 1480],
+    aLabel: '调用次数（次）',
+  });
+
+  // 占比
+  donut(document.getElementById('c-share'), [
+    { label: '客服问答', value: 5240, color: '#2F6FB4' },
+    { label: '合同审查', value: 3120, color: '#6FA3D4' },
+    { label: '数据日报', value: 1260, color: '#2E9484' },
+    { label: '其他 Agent', value: 890, color: '#B7791F' },
+  ]);
+
+  // 成本
+  const COSTS = [
+    ['通义千问 qwen-max', 1280, 4.1],
+    ['DeepSeek V3', 960, 3.1],
+    ['私有微调模型', 510, 1.6],
+    ['OpenAI GPT-4o', 280, 0.9],
+    ['其他 / 缓存命中', 390, 1.3],
+  ];
+  document.getElementById('c-cost').innerHTML = COSTS.map(c => `
+    <div style="display:grid;grid-template-columns:150px 1fr 90px;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:12.5px">
+      <span style="color:var(--ink)">${c[0]}</span>
+      <div class="rank-bar"><i style="width:${(c[1] / 1280 * 100).toFixed(0)}%;background:${c[1] < 600 ? 'var(--teal)' : 'linear-gradient(90deg,var(--sky),var(--primary))'}"></i></div>
+      <span style="text-align:right;font-weight:700;color:var(--ink-strong)">¥${c[1].toLocaleString()}</span>
+    </div>`).join('');
+
+  // 失败
+  const FAILS = [
+    ['模型超时（>30s）', 98],
+    ['知识库检索为空', 76],
+    ['工具调用 5xx', 54],
+    ['限流触发（429）', 41],
+    ['内容安全拦截', 43],
+  ];
+  document.getElementById('c-fail').innerHTML = FAILS.map((f, i) => `
+    <div class="rank-row" style="grid-template-columns:24px 1fr 70px 90px">
+      <span class="rank-no">${i + 1}</span>
+      <span style="font-size:13px;font-weight:600">${f[0]}</span>
+      <div class="rank-bar"><i style="width:${(f[1] / 98 * 100).toFixed(0)}%;background:var(--amber)"></i></div>
+      <span class="rank-val">${f[1]} 次</span>
+    </div>`).join('');
+
+  // 排行
+  const RANK = [
+    ['客服问答 Agent', 12840, '98.2%'],
+    ['合同审查 Agent', 9670, '96.8%'],
+    ['数据日报 Agent', 7430, '100%'],
+    ['知识库问答 Agent', 6550, '94.1%'],
+    ['周报助手 Agent', 3020, '97.6%'],
+    ['SQL 生成 Agent', 1210, '—'],
+  ];
+  document.getElementById('c-rank').innerHTML = RANK.map((r, i) => `
+    <div class="rank-row" style="grid-template-columns:26px 220px 1fr 90px 80px">
+      <span class="rank-no">${i + 1}</span>
+      <a class="rank-name" href="agents.html">${r[0]}</a>
+      <div class="rank-bar"><i style="width:${(r[1] / 12840 * 100).toFixed(0)}%"></i></div>
+      <span class="rank-val">${r[1].toLocaleString()} 次</span>
+      <span style="text-align:right;font-size:12px;color:var(--ink-muted)">成功率 ${r[2]}</span>
+    </div>`).join('');
+</script>
+</body>
+</html>

@@ -88,7 +88,7 @@
   "未登记路由 = 需登录 + 需权限码"（default-deny）执行，届时补入字典。
 
 **固定放行（不校验权限码）**：
-- `GET /captcha`、`POST /auth/login`：登录前置接口；
+- `GET /captcha`（获取验证码）、`POST /captcha`（校验验证码，审查补登）、`POST /auth/login`：登录前置接口；
 - 任何接口对 `is_superuser=True` 的用户直接放行；
 - **仅 `GET /users/me`** 要求登录即可（操作自身资源豁免）。
   该豁免**仅限读、仅限本人**：`PUT /users/{id}/roles` 等写操作永不豁免，

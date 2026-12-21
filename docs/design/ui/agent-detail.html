@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent 详情 · 辰光 Agent</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .cfg-grid { display:grid; grid-template-columns:1fr 1fr; gap:0; }
+  .cfg-cell { padding:13px 18px; border-bottom:1px solid var(--line); }
+  .cfg-cell:nth-child(odd) { border-right:1px solid var(--line); }
+  .cfg-cell .k { font-size:11.5px; color:var(--ink-faint); margin-bottom:3px; }
+  .cfg-cell .v { font-size:13.5px; font-weight:600; color:var(--ink); }
+  .ver-row { display:flex; align-items:center; gap:12px; padding:11px 14px; border-bottom:1px solid var(--line); }
+  .ver-row:last-child { border-bottom:none; }
+  .ver-no { font-family:var(--mono); font-size:13px; font-weight:700; color:var(--ink-strong); width:44px; }
+  .ver-row.now .ver-no { color:var(--primary); }
+</style>
+</head>
+<body data-page="agents">
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="crumbs"><span>首页</span><span class="sep">›</span><a href="agents.html" style="color:var(--ink-muted)">Agent 管理</a><span class="sep">›</span><span class="cur">客服问答 Agent</span></div>
+      <div class="top-search"><span id="ts-ic"></span><input type="text" placeholder="搜索 Agent、模型、知识库…" aria-label="全局搜索"></div>
+      <div class="topbar-right">
+        <span class="env-tag">生产环境</span>
+        <a class="icon-btn" href="system-audit.html" title="告警：2 条待处理"><span id="bell-ic"></span><span class="ping"></span></a>
+      </div>
+    </header>
+
+    <main class="content">
+      <section class="card" style="margin-bottom:16px">
+        <div class="entity-head">
+          <div class="entity-icon"><span data-ic="bot"></span></div>
+          <div style="flex:1">
+            <div class="entity-title">客服问答 Agent <span class="badge b-ok"><span class="dot"></span>运行中</span> <span class="chip">v3.2</span></div>
+            <div class="entity-meta">
+              <span>agent_cs_001</span>
+              <span>负责人：客服运营组 · 王琳</span>
+              <span>创建于 2026-08-02 ｜ 最近更新 12-18 09:38</span>
+            </div>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-ghost" onclick="toast('已暂停运行，可随时恢复')"><span data-ic="pause"></span>暂停</button>
+            <button class="btn btn-ghost" onclick="openModal('m-test')"><span data-ic="play"></span>测试对话</button>
+            <button class="btn btn-primary" onclick="openModal('m-edit')"><span data-ic="edit"></span>编辑</button>
+          </div>
+        </div>
+        <div class="grid cols-4" style="border-top:1px solid var(--line)">
+          <div class="card kpi" style="border:none;box-shadow:none;border-right:1px solid var(--line)">
+            <span class="kpi-label">今日调用</span><span class="kpi-value">1,284</span><span class="kpi-delta up">▲ 12% 较昨日</span>
+          </div>
+          <div class="card kpi" style="border:none;box-shadow:none;border-right:1px solid var(--line)">
+            <span class="kpi-label">成功率（24h）</span><span class="kpi-value">98.2<small>%</small></span><span class="kpi-delta up">▲ 0.6% 较上周</span>
+          </div>
+          <div class="card kpi" style="border:none;box-shadow:none;border-right:1px solid var(--line)">
+            <span class="kpi-label">P95 响应</span><span class="kpi-value">3.1<small>秒</small></span><span class="kpi-delta down">▼ 0.2s（改善）</span>
+          </div>
+          <div class="card kpi" style="border:none;box-shadow:none">
+            <span class="kpi-label">今日 Token</span><span class="kpi-value">23.6<small>千</small></span><span class="kpi-delta up">▲ 9.1% 较昨日</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="card">
+        <div class="tabs" data-tabs>
+          <button class="tab on" data-tab="cfg">配置</button>
+          <button class="tab" data-tab="ver">版本</button>
+          <button class="tab" data-tab="mon">监控</button>
+          <button class="tab" data-tab="log">运行日志</button>
+        </div>
+
+        <div class="tab-panel on" data-panel="cfg">
+          <div class="card-body pad-0">
+            <div class="cfg-grid">
+              <div class="cfg-cell"><div class="k">主模型</div><div class="v"><a href="models.html" style="color:var(--primary)">通义千问 qwen-max</a> · 温度 0.3 · Top-P 0.9</div></div>
+              <div class="cfg-cell"><div class="k">备用模型（降级）</div><div class="v">DeepSeek V3 · 主模型超时 15s 自动切换</div></div>
+              <div class="cfg-cell"><div class="k">系统 Prompt</div><div class="v"><a href="prompts.html" style="color:var(--primary)">cs_faq_system</a> v12 ｜ 3,214 tokens</div></div>
+              <div class="cfg-cell"><div class="k">检索知识库</div><div class="v"><a href="knowledge.html" style="color:var(--primary)">客服话术库</a> · Top-4 片段 · 阈值 0.72</div></div>
+              <div class="cfg-cell"><div class="k">挂载工具</div><div class="v"><a href="tools.html" style="color:var(--primary)">工单查询 API</a> · <a href="tools.html" style="color:var(--primary)">订单状态查询</a></div></div>
+              <div class="cfg-cell"><div class="k">对话记忆</div><div class="v">保留最近 12 轮 · 会话级隔离</div></div>
+              <div class="cfg-cell"><div class="k">流式输出</div><div class="v">已开启（SSE）</div></div>
+              <div class="cfg-cell"><div class="k">限流策略</div><div class="v">单会话 30 次/分钟 · 全局 200 QPS</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-panel" data-panel="ver">
+          <div class="card-body pad-0" style="padding:8px 18px 14px">
+            <div class="ver-row now">
+              <span class="ver-no">v3.2</span>
+              <div style="flex:1">
+                <div style="font-size:13px;font-weight:600">检索阈值 0.72 → 0.78，减少低相关片段干扰</div>
+                <div class="sub" style="font-size:11.5px;color:var(--ink-faint)">王琳 · 12-14 10:22 发布 · 当前线上版本</div>
+              </div>
+              <span class="badge b-info">线上</span>
+            </div>
+            <div class="ver-row">
+              <span class="ver-no">v3.1</span>
+              <div style="flex:1"><div style="font-size:13px;font-weight:600">接入备用模型降级策略（主模型超时 15s 切换）</div><div style="font-size:11.5px;color:var(--ink-faint)">王琳 · 12-06 17:40 发布</div></div>
+              <button class="btn-link" onclick="toast('已回滚至 v3.1，监控中')">回滚到此版本</button>
+            </div>
+            <div class="ver-row">
+              <span class="ver-no">v3.0</span>
+              <div style="flex:1"><div style="font-size:13px;font-weight:600">新增工单查询工具，支持多轮上下文传递</div><div style="font-size:11.5px;color:var(--ink-faint)">李强 · 11-28 09:15 发布</div></div>
+              <button class="btn-link" onclick="toast('已回滚至 v3.0，监控中')">回滚到此版本</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-panel" data-panel="mon">
+          <div class="card-body">
+            <div style="font-size:13px;font-weight:700;color:var(--ink-strong);margin-bottom:14px">近 14 天调用量 <span class="chip" style="margin-left:8px">2026-12-05 ~ 12-18</span></div>
+            <div id="mchart"></div>
+          </div>
+        </div>
+
+        <div class="tab-panel" data-panel="log">
+          <div class="table-wrap">
+            <table class="tbl">
+              <thead><tr><th>时间</th><th>会话 ID</th><th>触发方</th><th>轮次</th><th>耗时</th><th>结果</th><th class="actions">操作</th></tr></thead>
+              <tbody id="log-body">
+                <tr><td style="font-variant-numeric:tabular-nums">09:38:12</td><td><code style="font-family:var(--mono);font-size:11.5px">conv_8f2a41</code></td><td>企业微信机器人</td><td>6</td><td>2.8s</td><td><span class="badge b-ok">成功</span></td><td class="actions"><a class="btn-link" href="conversation-detail.html">查看</a></td></tr>
+                <tr><td style="font-variant-numeric:tabular-nums">09:36:55</td><td><code style="font-family:var(--mono);font-size:11.5px">conv_8f2a3f</code></td><td>官网在线客服</td><td>3</td><td>1.9s</td><td><span class="badge b-ok">成功</span></td><td class="actions"><a class="btn-link" href="conversation-detail.html">查看</a></td></tr>
+                <tr><td style="font-variant-numeric:tabular-nums">09:31:08</td><td><code style="font-family:var(--mono);font-size:11.5px">conv_8f2a2e</code></td><td>API 调用</td><td>11</td><td>4.6s</td><td><span class="badge b-warn">降级至备用模型</span></td><td class="actions"><a class="btn-link" href="conversation-detail.html">查看</a></td></tr>
+                <tr><td style="font-variant-numeric:tabular-nums">09:24:40</td><td><code style="font-family:var(--mono);font-size:11.5px">conv_8f2a11</code></td><td>API 调用</td><td>2</td><td>1.2s</td><td><span class="badge b-ok">成功</span></td><td class="actions"><a class="btn-link" href="conversation-detail.html">查看</a></td></tr>
+                <tr><td style="font-variant-numeric:tabular-nums">09:19:02</td><td><code style="font-family:var(--mono);font-size:11.5px">conv_8f29fd</code></td><td>企业微信机器人</td><td>8</td><td>6.3s</td><td><span class="badge b-warn">超时重试后成功</span></td><td class="actions"><a class="btn-link" href="conversation-detail.html">查看</a></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="tbl-foot">
+            共 3,482 条（近 24h）｜ 每页 5 条
+            <div class="pager"><button>‹</button><button class="on">1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>›</button></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- 测试对话 -->
+<div class="modal-mask" id="m-test" style="align-items:center">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-head"><h3>测试对话 <span class="chip" style="margin-left:8px">草稿预览，不计入线上统计</span></h3><button class="icon-btn x" data-close-modal="m-test"><span data-ic="x"></span></button></div>
+    <div class="modal-body" style="max-height:420px">
+      <div class="chat-log">
+        <div class="msg user">
+          <div class="m-av">客</div>
+          <div><div class="bubble">我的订单 #20261217-8821 什么时候能到？</div><div class="m-meta"><span>09:41:02</span><span>qwen-max</span></div></div>
+        </div>
+        <div class="msg">
+          <div class="m-av">AI</div>
+          <div style="flex:1">
+            <div class="bubble">您的订单 <b>#20261217-8821</b> 已发货，由顺丰承运（单号 SF1398…220），预计 <b>12-19 14:00 前</b> 送达。如需修改收货地址，我可以在仓库出库前为您调整。<div class="tool-line">⚙ 调用工具：订单状态查询(orderId=20261217-8821) → 已发货 · 2.1s</div></div>
+            <div class="m-meta"><span>09:41:05</span><span>检索 2 片段 · 1,024 tokens</span></div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:14px">
+        <div class="chat-input">
+          <textarea class="textarea" placeholder="输入测试消息，回车发送（Shift+Enter 换行）" rows="1"></textarea>
+          <button class="btn btn-primary btn-sm" onclick="toast('测试消息已发送（模拟）')">发送</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" data-close-modal="m-test">关闭</button></div>
+  </div>
+</div>
+
+<!-- 编辑 -->
+<div class="modal-mask" id="m-edit" style="align-items:center">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-head"><h3>编辑 Agent 配置</h3><button class="icon-btn x" data-close-modal="m-edit"><span data-ic="x"></span></button></div>
+    <div class="modal-body">
+      <div class="form-grid" style="gap:14px">
+        <div class="field"><label>名称</label><input class="input" value="客服问答 Agent"></div>
+        <div class="field"><label>负责人</label><select class="select"><option>王琳（客服运营组）</option><option>李强（平台研发）</option></select></div>
+        <div class="field"><label>主模型</label><select class="select"><option>通义千问 qwen-max</option><option>DeepSeek V3</option></select></div>
+        <div class="field"><label>温度（Temperature）</label><input class="input" type="number" value="0.3" step="0.1" min="0" max="2"></div>
+        <div class="field"><label>检索 Top-K</label><input class="input" type="number" value="4" min="1" max="10"></div>
+        <div class="field"><label>相关性阈值</label><input class="input" type="number" value="0.78" step="0.01" min="0" max="1"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-close-modal="m-edit">取消</button>
+      <button class="btn btn-primary" onclick="closeModal('m-edit'); toast('配置已保存，生成新版本 v3.3 草稿')">保存为草稿</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-root"></div>
+<script src="js/main.js"></script>
+<script>
+  document.getElementById('ts-ic').outerHTML = ic('search');
+  document.getElementById('bell-ic').outerHTML = ic('bell');
+  document.querySelectorAll('[data-ic]').forEach(el => el.innerHTML = ic(el.dataset.ic));
+  barChart(document.getElementById('mchart'), {
+    days: ['12-05','12-06','12-07','12-08','12-09','12-10','12-11','12-12','12-13','12-14','12-15','12-16','12-17','12-18'],
+    a: [86, 92, 88, 105, 120, 112, 134, 149, 138, 161, 152, 176, 205, 1284],
+    aLabel: '调用次数（次/日）',
+  });
+</script>
+</body>
+</html>

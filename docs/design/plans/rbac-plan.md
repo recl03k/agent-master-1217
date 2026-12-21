@@ -240,6 +240,235 @@ Expected: 推送成功，回报 `旧hash..新hash master -> master`
 
 ---
 
+## 设计正文
+
+### 一、概念模型（T1）
+
+RBAC 概念类图（只定实体、关系与基数；物理列定义见"二、物理模型"）：
+
+```mermaid
+classDiagram
+  class User {
+    username 用户名
+    email 邮箱
+    hashed_password 密码哈希
+    is_active 是否启用
+    is_superuser 是否超级管理员
+    last_login 最后登录时间
+  }
+  class Role {
+    code 角色编码
+    name 角色名称
+    description 描述
+  }
+  class Permission {
+    code 权限编码(模块:动作 或 模块:*)
+    name 权限名称
+    description 描述
+  }
+  User "N" --> "N" Role : 拥有(user_roles)
+  Role "N" --> "N" Permission : 授予(role_permissions)
+```
+
+三条规则：
+
+1. `user_roles` / `role_permissions` 为纯关联实体（无业务属性，复合主键）
+2. 授权判定路径：User →(经角色聚合)→ 权限码集合；`模块:*` 通配码匹配该模块全部 `模块:动作` 码
+3. `is_superuser=True` 绕过授权判定（语义由本期首次定义）
+
+与 PRD §3 现状基线及现有 ORM（`src/modules/{user,role,permission}/model.py`）逐一对照，实体、属性、关系与基数全部一致，无遗漏无冲突（User 六属性、Role/Permission 三属性、两张关联表均为 N:N 复合主键）。
+
+---
+
+### 二、物理模型（T2）
+
+**定稿记录声明**：本期非目标为"不改造 RBAC 数据模型"，本节做的是对现状的定稿记录而非变更设计。已对照 `src/modules/{user,role,permission}/model.py`、`src/core/base_model.py` 与 `chenguang.db` 实际表结构核对：**无结构差异**，本节即为现状。
+
+Mermaid 物理 ER：
+
+```mermaid
+erDiagram
+  users {
+    INTEGER id PK "自增主键"
+    VARCHAR username "唯一"
+    VARCHAR email "唯一, 非空"
+    VARCHAR hashed_password
+    BOOLEAN is_active "默认 true"
+    BOOLEAN is_superuser "默认 false"
+    DATETIME last_login "可空"
+    DATETIME created_at
+    DATETIME updated_at
+  }
+  roles {
+    INTEGER id PK
+    VARCHAR code "唯一"
+    VARCHAR name
+    VARCHAR description "可空"
+    DATETIME created_at
+    DATETIME updated_at
+  }
+  permissions {
+    INTEGER id PK
+    VARCHAR code "唯一"
+    VARCHAR name
+    VARCHAR description "可空"
+    DATETIME created_at
+    DATETIME updated_at
+  }
+  user_roles {
+    INTEGER user_id PK FK "ON DELETE CASCADE"
+    INTEGER role_id PK FK "ON DELETE CASCADE"
+  }
+  role_permissions {
+    INTEGER role_id PK FK "ON DELETE CASCADE"
+    INTEGER permission_id PK FK "ON DELETE CASCADE"
+  }
+  users ||--o{ user_roles : "拥有"
+  roles ||--o{ user_roles : "被授予"
+  roles ||--o{ role_permissions : "持有"
+  permissions ||--o{ role_permissions : "授权给"
+```
+
+逐表列定义（实体表继承基类 `BaseModel`：`id` 逻辑类型 BIGINT 自增 PK，SQLite 下经 `with_variant` 落为 INTEGER，并含 `created_at`、`updated_at`；关联表为 SQLAlchemy `Table`，不继承 `BaseModel`，**无** id/时间戳，仅两个外键列组成复合主键）：
+
+**users**（实体表）：
+
+| 列名 | 类型 | 约束 | 说明 |
+|------|------|------|------|
+| id | BIGINT(SQLite→INTEGER) | PK, 自增 | 基类字段 |
+| username | VARCHAR(50) | UNIQUE | 用户名 |
+| email | VARCHAR(100) | UNIQUE, NOT NULL | 邮箱 |
+| hashed_password | VARCHAR(255) | | 密码哈希 |
+| is_active | BOOL | 默认 true | 是否启用 |
+| is_superuser | BOOL | 默认 false | 是否超级管理员 |
+| last_login | DATETIME | NULL | 最后登录时间 |
+| created_at / updated_at | DATETIME | | 基类字段 |
+
+**roles**（实体表）：
+
+| 列名 | 类型 | 约束 | 说明 |
+|------|------|------|------|
+| id | BIGINT(SQLite→INTEGER) | PK, 自增 | 基类字段 |
+| code | VARCHAR(100) | UNIQUE | 角色编码 |
+| name | VARCHAR(100) | | 角色名称 |
+| description | VARCHAR(200) | NULL | 角色描述 |
+| created_at / updated_at | DATETIME | | 基类字段 |
+
+**permissions**（实体表）：
+
+| 列名 | 类型 | 约束 | 说明 |
+|------|------|------|------|
+| id | BIGINT(SQLite→INTEGER) | PK, 自增 | 基类字段 |
+| code | VARCHAR(100) | UNIQUE | 权限编码（模块:动作 或 模块:*） |
+| name | VARCHAR(100) | | 权限名称 |
+| description | VARCHAR(200) | NULL | 权限描述 |
+| created_at / updated_at | DATETIME | | 基类字段 |
+
+**user_roles**（纯关联表，无 id/时间戳）：
+
+| 列名 | 类型 | 约束 | 说明 |
+|------|------|------|------|
+| user_id | BIGINT(SQLite→INTEGER) | FK→users.id, ON DELETE CASCADE, 复合 PK 左列 | |
+| role_id | BIGINT(SQLite→INTEGER) | FK→roles.id, ON DELETE CASCADE, 复合 PK 右列 | |
+
+**role_permissions**（纯关联表，无 id/时间戳）：
+
+| 列名 | 类型 | 约束 | 说明 |
+|------|------|------|------|
+| role_id | BIGINT(SQLite→INTEGER) | FK→roles.id, ON DELETE CASCADE, 复合 PK 左列 | |
+| permission_id | BIGINT(SQLite→INTEGER) | FK→permissions.id, ON DELETE CASCADE, 复合 PK 右列 | |
+
+核对结论：与 `src/modules/*/model.py` 逐列核对一致；`init_data.py` 的 PERM_DEFS/ROLE_DEFS 与字典对齐（`role:assign` 属字典内保留码的说明见第五节第 2 条旧码处理）；与 `chenguang.db` 实际结构无出入。
+
+---
+
+### 三、接口级鉴权规格（T2，授权核心设计）
+
+#### 1. 依赖契约：`require_permission(code)` 依赖工厂
+
+- 签名语义：`require_permission("user:create")` → 校验通过返回当前用户；不通过抛 `BizException(code=403, message="缺少权限: user:create")`（HTTP 恒 200，body `{"code": 403, "message": "缺少权限: <权限码>", "data": null}`；401 语义同现状）
+- 判定顺序：
+  1. token 无效/过期 → 401
+  2. 用户不存在 / 已停用（`is_active=False`，现状 `get_current_user` 已检查，本期保持）→ 401
+  3. `is_superuser=True` → 直接放行（短路）
+  4. 否则收集 `user.roles[*].permissions[*].code` 集合：
+     - 目标码 `code` 命中集合 → 放行；或
+     - 集合中存在通配码 `模块:*`，且该模块前缀等于 `code` 的模块前缀（`code.split(":")[0]`，模块边界，`user:*` 不命中 `role:*` 码）→ 放行；
+     - 均不命中 → 403，message 指明缺失的目标码
+
+#### 2. 权限码字典
+
+直接引用 PRD §4（**以 PRD §4 为唯一权威**，本计划书不复制），补充 3 条解析规则：
+
+- **固定放行**：`GET /captcha`、`POST /auth/login` 仅登录或完全开放，不校验权限码
+- **自身资源豁免**：**仅 `GET /users/me` 一条路由**需登录即可；显式边界——`GET /users/{id}`（含 id=本人）及其子路由 `GET /users/{id}/roles` **一律不豁免**，按 `user:list` 校验，无该码 403；`PUT /users/{id}/roles` 等写操作永不豁免（防自助提权）
+- **鉴权范围**：PRD §4 全部 10 模块受保护接口加挂 `get_current_user` + `require_permission` 两级依赖；`/analytics`、`/conversations`、`/dashboard` 路由本期不存在，阶段二实现时按 default-deny
+
+#### 3. 测试用例表（实现阶段转写为 pytest；用例名 | 前置 | 输入 | 期望）
+
+| # | 用例名 | 前置 | 输入 | 期望 |
+|---|--------|------|------|------|
+| 1 | 未登录 401 | 无 token | `GET /users/search` | code=401 |
+| 2 | 无 create 码 403 指明缺码 | 用户持 `user:list`、无 `user:create` | `POST /users/` | code=403, message 指明缺 `user:create` |
+| 3 | 写操作不豁免 | operator（种子 id=2；角色持 9 个 `*:list` 码，不含 `user:update`） | `PUT /users/2/roles` | code=403, message 含 `user:update` |
+| 4 | 有权限 200 | 挂含 `user:update` 角色的用户 | `PUT /users/2/roles` | 200 正常返回 |
+| 5 | superuser 放行 | admin（is_superuser=True） | 任意写接口 | 200 |
+| 6 | 通配命中 | 角色持 `user:*` | `GET /users/search` | 200 |
+| 7 | 通配不跨模块 | 角色仅持 `user:*` | `GET /roles/search`（需 role:list） | 403 |
+| 8 | /users/me 只读豁免 | 0 权限登录用户 | `GET /users/me` | 200 |
+| 9 | /users/{本人}/roles 不豁免 | 0 权限用户 | `GET /users/{本人id}/roles` | 403（需 user:list） |
+| 10 | 停用用户 401 | `is_active=False` 用户持未过期 token | 任意受保护接口 | code=401（`get_current_user` 现状已有该检查，本期保持） |
+
+对照 PRD §6 验收 1–5：1→用例 1；2→用例 2/3/4 + 判定顺序 + superuser 短路（用例 5）；3→用例 6/7；4→现有前端在 admin 账号下全码/通配码均命中，200 不变；5→种子规则（第五节）+ 用例 3。全部有对应规格/用例覆盖。
+
+---
+
+### 四、UI 设计声明（T2）
+
+本期**无新页面**；RBAC 在现有系统管理页中的体现仅限数据展示，权限勾选/菜单显隐设计归阶段二。
+
+现状页面 ↔ 原型文件对照（3 行）：
+
+| 现状页面 | 原型文件 | RBAC 体现 |
+|------|------|------|
+| 用户管理 | `docs/ui/v9_system.html` | 用户/角色列表数据展示 |
+| 角色管理 | `docs/ui/v9_system.html` | 角色-权限分配数据展示 |
+| 权限管理 | `docs/ui/v9_system.html` | 权限码字典数据展示 |
+
+---
+
+### 五、种子数据同步规则（T2，对应 PRD §4 迁移规则 + §6 验收 5）
+
+1. `init_data.py` 的 PERM_DEFS 升级为 **PRD §4 字典全集**（细粒度码 + 9 个模块通配码）
+2. 旧码处理：与字典冲突的旧码（如独立存在的 `role:assign`）保留，属字典内；纯旧码（字典未列者）标注"遗留，随重建清理"
+3. 新增**非超级管理员演示账号**：username=`operator`、email=`operator@example.com`（对齐 admin@example.com 惯例；users.email 为 UNIQUE NOT NULL）、密码沿用演示惯例 `123456`，挂 `operator` 角色；该角色权限 = 只读类 9 个 `*:list` 码（user/role/permission/provider/model/prompt/knowledge/tool/agent 各 1 个 `:list`），确保其写接口 403 可演示
+4. admin 角色权限 = 全部 9 个模块通配码（与字典对齐）
+5. 已初始化环境走 `bootstrap_db.py` 备份重建路径生效
+
+对照 PRD §8 三条确认记录（方案 A / 字典为权威 / 前端不动）：本节规格无冲突——强控为方案 A，字典权威指向 PRD §4，UI 与前端不动已声明。
+
+---
+
+### 六、自查（T3）
+
+按 writing-plans 自审清单 5 项过审：
+
+1. **PRD 覆盖**：§4 字典 → 第三节"权限码字典（以 PRD §4 为唯一权威）"+ 3 条解析规则；§6 验收 1–5 → 用例表后"对照 PRD §6 验收 1–5"段逐条指认；§8 三条确认记录 → 第五节末段逐条确认无冲突
+2. **步骤无歧义**：T1–T4 每步均有 Run/Expected 或明确核对对象，实现阶段可直接转写
+3. **命名/类型一致**：权限码拼写全文统一为 PRD §4 写法（`user:list`、`role:assign`、`模块:*` 等）；表列类型与 ORM/物理库一致
+4. **Review Focus 5 条落位**：1→用例 2；2→用例 6/7；3→用例 3/9；4→用例 10（保持现状行为已注明）；5→用例 8
+5. **篇幅与 PRD 相称**：设计正文为规格级（表格 + Mermaid + 判定顺序），无产品代码转录
+
+**自查：通过**
+
 ## 后续（不在本计划）
 
 代码实现（`require_permission` 落地、10 模块接口挂鉴权、pytest 转写）另立 `rbac-implementation-plan`，届时按 writing-plans 常规任务粒度（TDD）拆解，并以本计划书的"三、接口级鉴权规格"为设计依据。
+
+---
+
+## 变更记录
+
+- T1 概念模型完成
+- T2 物理模型/鉴权规格/种子规则完成
+- T3 自审完成

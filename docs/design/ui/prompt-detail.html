@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompt 详情 · 辰光 Agent</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .pv-grid { display:grid; grid-template-columns:340px 1fr; min-height:400px; }
+  .pv-list { border-right:1px solid var(--line); overflow-y:auto; max-height:480px; }
+  .pv-item { padding:13px 16px; border-bottom:1px solid var(--line); cursor:pointer; display:flex; flex-direction:column; gap:5px; }
+  .pv-item:hover { background:var(--surface-2); }
+  .pv-item.on { background:var(--primary-soft); border-left:3px solid var(--primary); }
+  .pv-t { font-size:13.5px; font-weight:700; color:var(--ink-strong); display:flex; align-items:center; gap:8px; }
+  .pv-s { font-size:11.5px; color:var(--ink-faint); }
+  .pv-main { padding:20px 22px; }
+  .var-chip { font-family:var(--mono); font-size:11.5px; background:var(--primary-soft); color:var(--primary-deep); border-radius:4px; padding:2px 7px; }
+  @media (max-width: 980px) { .pv-grid { grid-template-columns:1fr; } }
+</style>
+</head>
+<body data-page="prompts">
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="crumbs"><span>首页</span><span class="sep">›</span><a href="prompts.html" style="color:var(--ink-muted)">Prompt 管理</a><span class="sep">›</span><span class="cur">客服话术系统提示词</span></div>
+      <div class="top-search"><span id="ts-ic"></span><input type="text" placeholder="搜索 Agent、模型、知识库…" aria-label="全局搜索"></div>
+      <div class="topbar-right"><span class="env-tag">生产环境</span><a class="icon-btn" href="system-audit.html" title="告警"><span id="bell-ic"></span><span class="ping"></span></a></div>
+    </header>
+
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <div class="page-title">客服话术系统提示词 <span class="badge b-ok" style="vertical-align:3px"><span class="dot"></span>已发布</span></div>
+          <div class="page-desc">标识符 <code style="font-family:var(--mono);background:var(--primary-soft);color:var(--primary-deep);padding:1px 6px;border-radius:3px">cs_faq_system</code> ｜ 当前线上版本 v12 ｜ 更新人 王琳</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-ghost" onclick="toast('模板内容已复制')"><span data-ic="copy"></span>复制内容</button>
+          <button class="btn btn-ghost" onclick="toast('编辑已保存为 v13 草稿')"><span data-ic="edit"></span>编辑内容</button>
+          <button class="btn btn-primary" onclick="toast('v13 已发布上线，旧版本保留')">发布最新版本</button>
+        </div>
+      </div>
+
+      <div class="grid cols-3" style="margin-bottom:16px">
+        <div class="card kpi"><span class="kpi-label"><span data-ic="layers"></span>历史版本</span><span class="kpi-value">12</span><span class="kpi-delta base" style="font-weight:400;color:var(--ink-faint)">最近发布：v12 · 12-16</span></div>
+        <div class="card kpi"><span class="kpi-label"><span data-ic="bot"></span>被引用</span><span class="kpi-value">3<small>项</small></span><span class="kpi-delta base" style="font-weight:400;color:var(--ink-faint)">客服问答 Agent 等</span></div>
+        <div class="card kpi"><span class="kpi-label"><span data-ic="spark"></span>渲染 tokens</span><span class="kpi-value">3,214</span><span class="kpi-delta base" style="font-weight:400;color:var(--ink-faint)">含变量占位符 2 处</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div><div class="card-title">版本时间线</div><div class="card-sub">点击版本查看内容 diff，支持回滚（回滚需 prompt:update 权限）</div></div>
+          <div class="tools"><button class="btn btn-ghost btn-sm" onclick="openModal('m-newver')"><span data-ic="plus"></span>新建版本</button>
+        </div>
+        <div class="card-body pad-0">
+          <div class="pv-grid">
+            <div class="pv-list" id="vlist">
+              <div class="pv-item on">
+                <span class="pv-t">v12 <span class="badge b-info">线上</span></span>
+                <span class="pv-s">检索阈值话术收紧 · 减少“不确定”回复</span>
+                <span class="pv-s">王琳 · 2026-12-16 14:22 发布</span>
+              </div>
+              <div class="pv-item">
+                <span class="pv-t">v11</span>
+                <span class="pv-s">新增退换货场景 SOP 分支</span>
+                <span class="pv-s">王琳 · 2026-12-09 10:05 发布</span>
+              </div>
+              <div class="pv-item">
+                <span class="pv-t">v10</span>
+                <span class="pv-s">语气调整为“协助型”，避免命令式表述</span>
+                <span class="pv-s">客服组长 · 2026-11-27 16:40 发布</span>
+              </div>
+              <div class="pv-item">
+                <span class="pv-t">v9 <span class="chip">已回滚</span></span>
+                <span class="pv-s">该版本引入过度承诺话术，已回滚至 v8</span>
+                <span class="pv-s">王琳 · 2026-11-15 09:12 发布</span>
+              </div>
+            </div>
+
+            <div class="pv-main">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+                <span style="font-size:14px;font-weight:700;color:var(--ink-strong)">v12 相对 v11 的变更</span>
+                <span class="var-chip">{{faq_context}}</span><span class="var-chip">{{order_id}}</span>
+              </div>
+              <div class="codebox">
+<span class="c"># 角色设定</span>
+你是「辰光」客服助手，语气专业、克制。
+<span class="diff-del" style="display:block">- 若检索内容无法覆盖用户问题，可基于常识合理推测并给出建议。</span>
+<span class="diff-add" style="display:block">+ 若检索内容无法覆盖用户问题，明确告知「该问题暂无线上标准答案」，并引导转人工坐席，禁止推测性承诺。</span>
+<span style="display:block">
+# 变量</span>
+  当前订单上下文：{{order_id}}
+  知识库检索结果（Top-4）：{{faq_context}}
+<span style="display:block">
+# 回复约束</span>
+<span class="diff-add" style="display:block">+ 涉及金额、时效的承诺必须引用工单系统数据，未验证前标注「预计」。</span>
+  单次回复不超过 200 字，超出时拆分步骤说明。
+              </div>
+              <div style="display:flex;gap:10px;margin-top:14px;align-items:center">
+                <button class="btn btn-ghost btn-sm" onclick="toast('已回滚至 v11（生成 v13 快照）')"><span data-ic="refresh"></span>回滚到此版本</button>
+                <a class="btn-link" href="system-audit.html">查看该版本发布审计 →</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="modal-mask" id="m-newver" style="align-items:center">
+  <div class="modal">
+    <div class="modal-head"><h3>新建版本</h3><button class="icon-btn x" data-close-modal="m-newver"><span data-ic="x"></span></button></div>
+    <div class="modal-body">
+      <div class="field"><label>版本说明<span class="req">*</span></label><textarea class="textarea" placeholder="说明本次变更点，例如：新增物流异常场景安抚话术…"></textarea></div>
+      <div class="field" style="margin-top:14px"><label>基于版本</label><select class="select"><option>v12（当前线上）</option><option>v11</option></select></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" data-close-modal="m-newver">取消</button><button class="btn btn-primary" onclick="closeModal('m-newver'); toast('v13 草稿已创建，发布后生效')">创建草稿</button></div>
+  </div>
+</div>
+
+<div id="toast-root"></div>
+<script src="js/main.js"></script>
+<script>
+  document.getElementById('ts-ic').outerHTML = ic('search');
+  document.getElementById('bell-ic').outerHTML = ic('bell');
+  document.querySelectorAll('[data-ic]').forEach(el => el.innerHTML = ic(el.dataset.ic));
+  document.querySelectorAll('.pv-item').forEach(it => it.addEventListener('click', () => {
+    document.querySelectorAll('.pv-item').forEach(x => x.classList.toggle('on', x === it));
+    toast('已加载 ' + it.querySelector('.pv-t').firstChild.textContent.trim());
+  }));
+</script>
+</body>
+</html>

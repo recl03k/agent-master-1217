@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>工作台 · 辰光 Agent</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .kpi-row { grid-template-columns: repeat(4, 1fr); }
+  @media (max-width: 1100px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } .two-col { grid-template-columns: 1fr; } }
+  .two-col { grid-template-columns: 1.6fr 1fr; }
+  .run-list li { display: flex; align-items: center; gap: 11px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .run-list li:last-child { border-bottom: none; }
+  .run-list .r-ico { width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; flex-shrink: 0; }
+  .run-list .r-name { font-size: 13.5px; font-weight: 600; }
+  .run-list .r-sub { font-size: 11.5px; color: var(--ink-faint); }
+  .run-list .r-st { margin-left: auto; }
+</style>
+</head>
+<body data-page="dashboard">
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="crumbs"><span>首页</span><span class="sep">›</span><span class="cur">工作台</span></div>
+      <div class="top-search" role="search">
+        <span id="ts-ic"></span>
+        <input type="text" placeholder="搜索 Agent、模型、知识库…" aria-label="全局搜索">
+      </div>
+      <div class="topbar-right">
+        <span class="env-tag">生产环境</span>
+        <a class="icon-btn" href="system-audit.html" title="告警：2 条待处理"><span id="bell-ic"></span><span class="ping"></span></a>
+        <a class="icon-btn" href="login.html" title="帮助中心"><span id="help-ic"></span></a>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <div class="page-title">工作台</div>
+          <div class="page-desc">2026-12-18 09:41 ｜ 平台运行正常，近 24 小时共完成 3,482 次 Agent 调用</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-ghost" onclick="location.href='conversations.html'"><span data-ic="chat"></span>查看对话日志</button>
+          <button class="btn btn-primary" onclick="location.href='agents.html'"><span data-ic="plus"></span>新建 Agent</button>
+        </div>
+      </div>
+
+      <div class="grid kpi-row" style="margin-bottom:16px">
+        <div class="card kpi">
+          <span class="kpi-label"><span data-ic="bot"></span>Agent 总数</span>
+          <span class="kpi-value">46<small>个</small></span>
+          <span class="kpi-delta up">▲ 3 <span class="base">较上周</span></span>
+          <span id="sp1"></span>
+        </div>
+        <div class="card kpi">
+          <span class="kpi-label"><span data-ic="spark"></span>今日调用量</span>
+          <span class="kpi-value">12,846<small>次</small></span>
+          <span class="kpi-delta up">▲ 8.2% <span class="base">较昨日</span></span>
+          <span id="sp2"></span>
+        </div>
+        <div class="card kpi">
+          <span class="kpi-label"><span data-ic="clock"></span>平均响应</span>
+          <span class="kpi-value">2.4<small>秒</small></span>
+          <span class="kpi-delta down">▼ 0.3s <span class="base">较昨日（改善）</span></span>
+          <span id="sp3"></span>
+        </div>
+        <div class="card kpi">
+          <span class="kpi-label"><span data-ic="pulse"></span>Token 消耗（今日）</span>
+          <span class="kpi-value">1.92<small>百万</small></span>
+          <span class="kpi-delta up">▲ 4.6% <span class="base">较昨日</span></span>
+          <span id="sp4"></span>
+        </div>
+      </div>
+
+      <div class="grid two-col" style="margin-bottom:16px">
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">调用量趋势</div>
+              <div class="card-sub">近 14 天 · 成功 / 失败（次）</div>
+            </div>
+            <div class="tools">
+              <div class="pill-tabs" data-tabs>
+                <button class="tab on" data-tab="d14">近14天</button>
+                <button class="tab" data-tab="d7">近7天</button>
+              </div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="tab-panel on" data-panel="d14"><div id="chart1"></div></div>
+            <div class="tab-panel" data-panel="d7"><div id="chart2"></div></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Agent 调用排行</div>
+              <div class="card-sub">按近 24 小时调用次数</div>
+            </div>
+          </div>
+          <div class="card-body" id="rank1"></div>
+        </section>
+      </div>
+
+      <div class="grid two-col">
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">最近运行</div>
+              <div class="card-sub">Agent 任务执行记录</div>
+            </div>
+            <div class="tools"><a class="btn-link" href="conversations.html">全部日志 →</a></div>
+          </div>
+          <div class="card-body pad-0">
+            <ul class="run-list" id="runs"></ul>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">资源用量</div>
+              <div class="card-sub">存储 / 配额（本月）</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:16px">
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px"><span>知识库存储</span><span style="color:var(--ink-muted);font-weight:600">42.6 / 100 GB</span></div>
+                <div class="progress"><i data-p="42.6"></i></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px"><span>模型 API 配额</span><span style="color:var(--ink-muted);font-weight:600">68.0 / 100 万次</span></div>
+                <div class="progress warn"><i data-p="68"></i></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px"><span>MinIO 对象存储</span><span style="color:var(--ink-muted);font-weight:600">18.2 / 50 GB</span></div>
+                <div class="progress ok"><i data-p="36.4"></i></div>
+              </div>
+              <div style="border-top:1px solid var(--line);padding-top:14px;margin-top:4px">
+                <div class="card-title" style="font-size:13px;margin-bottom:10px">模型调用占比（本月）</div>
+                <div id="donut1" style="display:flex;gap:20px;align-items:center"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="js/main.js"></script>
+<script>
+  // 顶栏图标
+  document.getElementById('ts-ic').outerHTML = ic('search');
+  document.getElementById('bell-ic').outerHTML = ic('bell');
+  document.getElementById('help-ic').outerHTML = ic('help');
+
+  // KPI 迷你折线
+  document.getElementById('sp1').innerHTML = sparkline([32, 35, 34, 38, 40, 41, 46]);
+  document.getElementById('sp2').innerHTML = sparkline([8200, 9100, 8800, 10300, 9800, 11700, 12846]);
+  document.getElementById('sp3').innerHTML = sparkline([3.4, 3.1, 2.9, 3.2, 2.7, 2.6, 2.4], 84, 26, 'var(--teal)');
+  document.getElementById('sp4').innerHTML = sparkline([1.1, 1.4, 1.3, 1.6, 1.7, 1.85, 1.92]);
+
+  // 趋势图
+  barChart(document.getElementById('chart1'), {
+    days: ['12-05','12-06','12-07','12-08','12-09','12-10','12-11','12-12','12-13','12-14','12-15','12-16','12-17','12-18'],
+    a: [840, 920, 880, 980, 1050, 990, 1120, 1240, 1180, 1310, 1260, 1420, 1560, 1480],
+    b: [12, 9, 15, 8, 11, 14, 10, 18, 12, 21, 16, 14, 24, 19],
+    aLabel: '成功', bLabel: '失败',
+  });
+  barChart(document.getElementById('chart2'), {
+    days: ['12-12','12-13','12-14','12-15','12-16','12-17','12-18'],
+    a: [1240, 1180, 1310, 1260, 1420, 1560, 1480],
+    aLabel: '成功',
+  });
+
+  // 排行
+  const ranks = [
+    ['客服问答 Agent', 1284, '98.2%'],
+    ['合同审查 Agent', 967, '96.8%'],
+    ['数据日报 Agent', 743, '100%'],
+    ['知识库问答 Agent', 655, '94.1%'],
+    ['周报助手 Agent', 302, '97.6%'],
+  ];
+  document.getElementById('rank1').innerHTML = ranks.map((r, i) => `
+    <div class="rank-row">
+      <span class="rank-no">${i + 1}</span>
+      <a class="rank-name" href="agents.html" style="display:block">${r[0]}</a>
+      <div class="rank-bar"><i style="width:${(r[1] / 1284 * 100).toFixed(0)}%"></i></div>
+      <span class="rank-val">${r[1].toLocaleString()} 次 · ${r[2]}</span>
+    </div>`).join('');
+
+  // 最近运行
+  const runs = [
+    ['客服问答 Agent', '09:38 · 调用 128 次 · 成功率 98%', 'b-ok', '运行中', 'bot'],
+    ['合同审查 Agent', '09:21 · 解析《采购框架协议》第 12 条', 'b-info', '解析中', 'doc'],
+    ['数据日报 Agent', '08:00 · 已生成 12-18 日报并推送', 'b-ok', '完成', 'chart'],
+    ['知识库问答 Agent', '07:52 · 检索《2026 运维SOP》命中 6 段', 'b-ok', '完成', 'db'],
+  ];
+  document.getElementById('runs').innerHTML = runs.map(r => `
+    <li>
+      <span class="r-ico" style="background:var(--primary-soft);color:var(--primary-deep)">${ic(r[4])}</span>
+      <span>
+        <span class="r-name">${r[0]}</span>
+        <span class="r-sub" style="display:block">${r[1]}</span>
+      </span>
+      <span class="badge ${r[2]} r-st">${r[3]}</span>
+    </li>`).join('');
+
+  // 环形图
+  donut(document.getElementById('donut1'), [
+    { label: '通义千问 qwen-max', value: 52400, color: '#2F6FB4' },
+    { label: 'DeepSeek V3', value: 31200, color: '#6FA3D4' },
+    { label: '私有微调模型', value: 12600, color: '#2E9484' },
+    { label: 'OpenAI GPT-4o', value: 8900, color: '#B7791F' },
+  ]);
+</script>
+</body>
+</html>
