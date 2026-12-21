@@ -1,0 +1,140 @@
+<title>RBAC 权限判定链路</title>
+<meta name="claude:search" content="一张说明辰光 Agent 平台 RBAC 接口级鉴权机制的技术图：请求从 Bearer JWT 进入，get_current_user 三种失败返回 401，require_permission 关口命中超管、精确权限码或模块通配码则放行，否则 403。橙色虚线标出两种拒绝出口，并说明 HTTP 状态恒为 200、拒绝码在 body.code 的易错点。适合向新同事讲解权限判定，或贴进模块开发报告。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+/* 图纸 · 单图页：一个机制一张图
+   色板：--bg 纸 / --fg 墨 / --fg-soft 辅 / --accent 关口与拒绝(橙)
+   字：Space Grotesk 标题 · Inter 正文 · JetBrains Mono 代码标注
+   布局：单列居中，宽图放入可横向滚动容器 */
+:root {
+  --bg: #f7f9fb;
+  --fg: #16222f;
+  --fg-soft: #5b6b7e;
+  --accent: #c2410c;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1520;
+    --fg: #e3e9f2;
+    --fg-soft: #93a1b5;
+    --accent: #fb923c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1520;
+  --fg: #e3e9f2;
+  --fg-soft: #93a1b5;
+  --accent: #fb923c;
+  color-scheme: dark;
+}
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font: 16px/1.65 'Inter', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 56px;
+}
+h1 {
+  font-family: 'Space Grotesk', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  margin: 0 0 4px;
+  text-wrap: balance;
+}
+.sub { color: var(--fg-soft); font-size: 14px; margin: 0 0 28px; }
+.scroll { overflow-x: auto; }
+.diagram { display: block; width: 100%; min-width: 640px; height: auto; }
+.diagram text { font-family: 'Inter', 'PingFang SC', system-ui, sans-serif; }
+.diagram .t  { font-size: 13px; font-weight: 600; fill: currentColor; }
+.diagram .ts { font-size: 11px; fill: var(--fg-soft); }
+.diagram .tm { font-size: 10.5px; font-family: 'JetBrains Mono', ui-monospace, monospace; fill: var(--fg-soft); }
+.diagram .al { font-size: 10.5px; font-family: 'JetBrains Mono', ui-monospace, monospace; fill: var(--fg-soft); }
+.diagram .ale { font-size: 11px; font-weight: 600; fill: var(--accent); }
+.diagram .ln  { stroke: currentColor; stroke-width: 1.5; }
+.diagram .rej { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.diagram .box { fill: none; stroke: currentColor; stroke-width: 1.5; }
+.diagram .gate { fill: none; stroke: var(--accent); stroke-width: 2; }
+figure { margin: 0 0 4px; }
+figcaption {
+  font-size: 13.5px;
+  color: var(--fg-soft);
+  margin-top: 16px;
+  max-width: 66ch;
+}
+figcaption b { color: var(--fg); }
+code {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.92em;
+}
+</style>
+
+<h1>RBAC 权限判定链路</h1>
+<p class="sub">依据 <code>src/core/deps.py</code>（get_current_user · require_permission）与 <code>src/core/exceptions.py</code> 的统一异常处理器。</p>
+
+<div class="scroll">
+<figure>
+  <svg viewBox="0 0 860 248" role="img" class="diagram"
+       aria-label="请求链路：带 Bearer JWT 的客户端请求进入 get_current_user，token 无效、用户不存在或已禁用时走 401 出口；通过后 user 进入权限判定关口，命中 is_superuser、精确权限码或模块通配码三条捷径之一即放行执行业务 handler，否则走 403 出口。两种拒绝出口的 HTTP 状态均恒为 200，拒绝码写在响应体 body.code 中。">
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+      </marker>
+      <marker id="arrx" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/>
+      </marker>
+    </defs>
+
+    <!-- A 客户端请求 -->
+    <rect x="16" y="88" width="150" height="84" rx="10" class="box"/>
+    <text x="91" y="118" class="t" text-anchor="middle">客户端</text>
+    <text x="91" y="142" class="tm" text-anchor="middle">Authorization: Bearer</text>
+
+    <!-- A → B -->
+    <line x1="166" y1="130" x2="212" y2="130" class="ln" marker-end="url(#arr)"/>
+    <text x="189" y="118" class="al" text-anchor="middle">code</text>
+
+    <!-- B get_current_user -->
+    <rect x="216" y="88" width="170" height="84" rx="10" class="box"/>
+    <text x="301" y="118" class="t" text-anchor="middle">get_current_user</text>
+    <text x="301" y="142" class="ts" text-anchor="middle">验签 JWT · 查 user</text>
+
+    <!-- B 的 401 出口 -->
+    <line x1="301" y1="172" x2="301" y2="206" class="rej" marker-end="url(#arrx)"/>
+    <text x="301" y="226" class="ale" text-anchor="middle">401 · token 无效 / 用户不存在 / 已禁用</text>
+
+    <!-- B → C -->
+    <line x1="386" y1="130" x2="430" y2="130" class="ln" marker-end="url(#arr)"/>
+    <text x="408" y="118" class="al" text-anchor="middle">user</text>
+
+    <!-- C 权限判定（关口，高亮） -->
+    <rect x="434" y="88" width="210" height="84" rx="10" class="gate"/>
+    <text x="539" y="112" class="t" text-anchor="middle">权限判定</text>
+    <text x="539" y="134" class="ts" text-anchor="middle">捷径 · 超管 / 精确码 / module:*</text>
+    <text x="539" y="154" class="ts" text-anchor="middle">命中任一即放行</text>
+
+    <!-- C 的 403 出口 -->
+    <line x1="539" y1="88" x2="539" y2="52" class="rej" marker-end="url(#arrx)"/>
+    <text x="552" y="44" class="ale">403 · 缺少权限</text>
+
+    <!-- C → D -->
+    <line x1="644" y1="130" x2="688" y2="130" class="ln" marker-end="url(#arr)"/>
+    <text x="666" y="118" class="al" text-anchor="middle">通过</text>
+
+    <!-- D 业务 handler -->
+    <rect x="692" y="88" width="150" height="84" rx="10" class="box"/>
+    <text x="767" y="118" class="t" text-anchor="middle">业务 handler</text>
+    <text x="767" y="142" class="ts" text-anchor="middle">HTTP 200 · 数据</text>
+  </svg>
+  <figcaption>
+    <b>判定只有一个关口，捷径有三条。</b><code>require_permission</code> 处要么放行、要么 403；
+    放行仅三种情形：用户是 <code>is_superuser</code>、权限码精确命中、或持有模块通配码 <code>module:*</code>。
+    易错点：401 与 403 两种拒绝经统一异常处理器返回时 <b>HTTP 状态恒为 200</b>，拒绝码写在 <code>body.code</code>，
+    前端判断权限要读 <code>body.code</code>，不能只看 <code>resp.status</code>。
+  </figcaption>
+</figure>
+</div>
