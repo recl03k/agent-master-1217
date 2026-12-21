@@ -57,7 +57,8 @@ async def seed(tmp_path_factory):
 
         admin_role = Role(code="admin", name="管理员", description="系统管理员,拥有全部权限")
         operator_role = Role(code="operator", name="运营人员", description="日常业务操作人员")
-        db.add_all([admin_role, operator_role])
+        editor_role = Role(code="editor", name="编辑", description="持有 user:update 的演示角色")
+        db.add_all([admin_role, operator_role, editor_role])
         await db.flush()
 
         for perm in perms:
@@ -67,8 +68,12 @@ async def seed(tmp_path_factory):
             if perm.code in OPERATOR_CODES:
                 await db.execute(sa_insert(role_permissions).values(
                     role_id=operator_role.id, permission_id=perm.id))
+        for perm in perms:
+            if perm.code == "user:update":
+                await db.execute(sa_insert(role_permissions).values(
+                    role_id=editor_role.id, permission_id=perm.id))
 
-        # 固定 id：admin=1 / operator=2 / zeroperm=3 / disabled=4
+        # 固定 id：admin=1 / operator=2 / zeroperm=3 / disabled=4 / writer=5
         admin_user = User(
             id=1, username="admin", email="admin@example.com",
             hashed_password=hash_password("123456"), is_active=True, is_superuser=True,
@@ -85,12 +90,17 @@ async def seed(tmp_path_factory):
             id=4, username="disabled", email="disabled@example.com",
             hashed_password=hash_password("123456"), is_active=False, is_superuser=False,
         )
-        db.add_all([admin_user, operator_user, zeroperm_user, disabled_user])
+        writer_user = User(
+            id=5, username="writer", email="writer@example.com",
+            hashed_password=hash_password("123456"), is_active=True, is_superuser=False,
+        )
+        db.add_all([admin_user, operator_user, zeroperm_user, disabled_user, writer_user])
         await db.flush()
 
         await db.execute(sa_insert(user_roles).values(user_id=1, role_id=admin_role.id))
         await db.execute(sa_insert(user_roles).values(user_id=2, role_id=operator_role.id))
         await db.execute(sa_insert(user_roles).values(user_id=4, role_id=operator_role.id))
+        await db.execute(sa_insert(user_roles).values(user_id=5, role_id=editor_role.id))
         await db.commit()
 
     yield {
@@ -98,10 +108,12 @@ async def seed(tmp_path_factory):
         "session_factory": session_factory,
         "admin_role_id": admin_role.id,
         "operator_role_id": operator_role.id,
+        "editor_role_id": editor_role.id,
         "admin_id": 1,
         "operator_id": 2,
         "zeroperm_id": 3,
         "disabled_id": 4,
+        "writer_id": 5,
     }
     await engine.dispose()
 

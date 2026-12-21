@@ -291,3 +291,15 @@ async def test_disabled_user_token_401(client, auth_headers):  # 用例 #10 停�
     resp = await client.get("/api/v1/users/search", headers=auth_headers(4))
     body = resp.json()
     assert body["code"] == 401
+
+
+# ==================== 审查修复：用例 #4 严格化（非超经角色精确命中 200） ====================
+
+@pytest.mark.asyncio(loop_scope="session")
+async def test_writer_role_hit_put_roles_200(client, auth_headers):  # 用例 #4（严格化）
+    # 非超管 writer(id=5) 经 editor 角色精确持有 user:update → PUT /users/2/roles 200
+    resp = await client.put(
+        "/api/v1/users/2/roles", headers=auth_headers(5), json={"role_ids": [2]}
+    )
+    body = resp.json()
+    assert body["code"] == 200

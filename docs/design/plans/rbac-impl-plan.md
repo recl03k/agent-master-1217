@@ -43,6 +43,7 @@
 | 模块路由（`@router.<verb> <path>`） | 权限码 |
 |---|---|
 | user `GET ""`、`GET /{user_id}`、`GET /search`、`GET /{user_id}/roles` | `user:list` |
+| user `PUT /{user_id}`（空行：现有代码无此路由；若后续新增，挂 `user:update`） | `user:update` |
 | user `POST ""` | `user:create` |
 | user `PUT /{user_id}`、`PUT /{user_id}/roles` | `user:update` |
 | user `DELETE /{user_id}` | `user:delete` |
@@ -58,15 +59,15 @@
 | provider `POST ""` | `provider:create` |
 | provider `PUT /{id}`、`POST /{id}/test` | `provider:update` |
 | provider `DELETE /{id}` | `provider:delete` |
-| model `GET ""`、`GET /{id}`、`POST /{id}/test` | `model:list` |
+| model `GET ""`、`GET /{id}`、`POST /{id}/test`（空行：现有代码无此路由；若后续新增，挂 `model:list`） | `model:list` |
 | model `POST ""` | `model:create` |
 | model `PUT /{id}` | `model:update` |
 | model `DELETE /{id}` | `model:delete` |
 | prompt `GET ""`、`GET /{id}`、`GET /{id}/versions` | `prompt:list` |
 | prompt `POST ""` | `prompt:create` |
 | prompt `PUT /{id}`、`POST /{id}/publish`、`POST /{id}/rollback` | `prompt:update` |
-| prompt `DELETE /{id}` | `prompt:delete` |
-| knowledge 全部 `GET` | `knowledge:list` |
+| prompt `DELETE /{id}`（含 `DELETE /{id}/versions/{vid}`：现有代码无此路由，若后续新增挂 `prompt:delete`） | `prompt:delete` |
+| knowledge 全部 `GET`（含 `POST /{kb}/retrieval-test`：检索测试按 PRD 字典挂 `knowledge:list`） | `knowledge:list` |
 | knowledge `POST ""`、`POST /{kb}/documents`、`POST /{kb}/documents/{doc}/retry`、`PUT /{kb}`、`PUT /{kb}/config`、`PUT /{kb}/segments/{seg}` | `knowledge:update` |
 | knowledge `DELETE /{kb}`、`DELETE /{kb}/documents/{doc}`、`DELETE /{kb}/segments/{seg}` | `knowledge:delete` |
 | tool `GET ""`、`GET /{id}`、`POST /{id}/test` | `tool:list` |
