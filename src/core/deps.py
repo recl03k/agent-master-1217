@@ -53,3 +53,16 @@ class PageParams:
     def offset(self) -> int:
         """计算 SQL OFFSET"""
         return (self.page - 1) * self.page_size
+
+def require_permission(code: str):
+    """接口级鉴权依赖工厂。路由用法：Depends(require_permission("user:create"))。
+    校验通过返回当前 User；superuser 短路放行；否则 403（HTTP 恒 200，body code=403）。"""
+    async def _check(user: User = Depends(get_current_user)) -> User:
+        if user.is_superuser:
+            return user
+        codes = {p.code for r in user.roles for p in r.permissions}
+        module = code.split(":", 1)[0]
+        if code in codes or f"{module}:*" in codes:
+            return user
+        raise BizException(code=403, message=f"缺少权限: {code}")
+    return _check
